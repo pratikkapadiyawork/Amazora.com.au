@@ -81,5 +81,8 @@ export function avgRating(reviews: { rating: number }[]): number {
 export const BLACK_FRIDAY = {
   label:   'Black Friday',
   percent: 20,
-  endsAt:  '2026-12-01T13:00:00Z', // midnight Sydney, end of Cyber Monday
+  endsAt:  '2026-12-10T13:00:00Z', // midnight Sydney at the end of 10 Dec (extended from 1 Dec)
 } as const
+
+/** Christmas touches (snowfall, hero baubles, gift-ideas row). Set enabled to false after Christmas. */
+export const CHRISTMAS = { enabled: true }

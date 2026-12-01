@@ -727,3 +727,35 @@ input:not([type=checkbox]):not([type=radio]), select, textarea {
   .glass-panel { background: linear-gradient(145deg, rgba(36, 30, 22, 0.9), rgba(14, 12, 10, 0.88)); }
   .glass-premium { background: #12100e !important; }
 }
+
+/* ═══ CHRISTMAS (light, compositor-only animations) ═══ */
+.xmas-flake {
+  position: absolute;
+  top: -24px;
+  display: block;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 248, 230, 0.95), rgba(243, 210, 122, 0.35) 70%, transparent);
+  color: rgba(255, 244, 214, 0.55);
+  line-height: 1;
+  opacity: 0;
+  will-change: transform;
+  animation-name: xmas-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.xmas-flake-char { background: none; border-radius: 0; text-shadow: 0 0 6px rgba(243, 210, 122, 0.5); }
+@keyframes xmas-fall {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  8%   { opacity: 0.85; }
+  85%  { opacity: 0.6; }
+  100% { transform: translate3d(var(--drift, 0px), 105vh, 0); opacity: 0; }
+}
+.xmas-sway { transform-origin: 50% 0; animation: xmas-sway 6s ease-in-out infinite; }
+@keyframes xmas-sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50%      { transform: rotate(4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snow { display: none; }
+  .xmas-sway { animation: none; }
+}

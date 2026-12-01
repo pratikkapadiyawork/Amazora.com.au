@@ -4,7 +4,7 @@ import { useState }          from 'react'
 import Link                  from 'next/link'
 import { motion }            from 'framer-motion'
 import { ShoppingBag, Heart, Star, ChevronRight, Truck, Shield, RefreshCw } from 'lucide-react'
-import { SmartImage }        from '@/components/shared/SmartImage'
+import { ProductGallery }    from '@/components/shop/ProductGallery'
 import { PriceDisplay }      from '@/components/shared/PriceDisplay'
 import { BLACK_FRIDAY }      from '@/lib/constants'
 import { useCountdown, pad2 } from '@/hooks/useCountdown'
@@ -19,7 +19,6 @@ interface Props {
 }
 
 export function ProductDetail({ product }: Props) {
-  const [activeImg, setActiveImg]     = useState(0)
   const [qty, setQty]                 = useState(1)
   const [added, setAdded]             = useState(false)
   const [selectedVariant, setVariant] = useState<string | undefined>()
@@ -63,53 +62,15 @@ export function ProductDetail({ product }: Props) {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
         {/* Images */}
-        <div className="space-y-3">
-          <motion.div
-            key={activeImg}
-            initial={{ opacity: 0.7, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.25 }}
-            className="relative aspect-square rounded-2xl overflow-hidden bg-white shadow-card"
-          >
-            <SmartImage
-              src={imgs[activeImg] ?? ''}
-              alt={product.name}
-              fill
-              className="object-cover"
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              priority
-              fallbackGradient="from-brand-navy to-brand-steel"
-            />
-            {onSale && (
-              <div className="absolute top-4 left-4 bg-[#E11D2E] text-white text-sm font-bold px-3 py-1.5 rounded-sm">
-                Black Friday −{Math.round((1 - Number(product.price) / Number(product.comparePrice)) * 100)}%
-              </div>
-            )}
-          </motion.div>
-
-          {imgs.length > 1 && (
-            <div className="flex gap-2">
-              {imgs.map((img, i) => (
-                <button
-                  key={i}
-                  onClick={() => setActiveImg(i)}
-                  className={`relative w-16 h-16 rounded-xl overflow-hidden border-2 transition-all flex-shrink-0 ${
-                    i === activeImg ? 'border-brand-red' : 'border-transparent opacity-60 hover:opacity-90'
-                  }`}
-                >
-                  <SmartImage
-                    src={img}
-                    alt={`${product.name} view ${i + 1}`}
-                    fill
-                    className="object-cover"
-                    sizes="64px"
-                    fallbackGradient="from-brand-navy to-brand-steel"
-                  />
-                </button>
-              ))}
+        <ProductGallery
+          images={imgs}
+          name={product.name}
+          badge={onSale ? (
+            <div className="pointer-events-none absolute top-4 left-4 bg-[#E11D2E] text-white text-sm font-bold px-3 py-1.5 rounded-sm">
+              Black Friday −{Math.round((1 - Number(product.price) / Number(product.comparePrice)) * 100)}%
             </div>
-          )}
-        </div>
+          ) : null}
+        />
 
         {/* Info */}
         <div>

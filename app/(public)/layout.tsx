@@ -7,12 +7,15 @@ import { SmoothScroll } from '@/components/motion/SmoothScroll'
 import { ScrollProgress } from '@/components/motion/ScrollProgress'
 import { IntroCurtain } from '@/components/motion/IntroCurtain'
 import { SiteBackdrop } from '@/components/layout/SiteBackdrop'
+import { Snowfall } from '@/components/xmas/Snowfall'
+import { CHRISTMAS } from '@/lib/constants'
 import { MotionDirector } from '@/components/motion/MotionDirector'
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative flex flex-col min-h-screen">
       <SiteBackdrop />
+      {CHRISTMAS.enabled && <Snowfall />}
       <MotionDirector />
       <SmoothScroll />
       <ScrollProgress />

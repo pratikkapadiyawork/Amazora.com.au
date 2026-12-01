@@ -17,7 +17,9 @@ import catalog from '../lib/catalog-data.json'
 
 /** Black Friday launch discount applied to newly created products. Change via /admin/sales afterwards. */
 const BLACK_FRIDAY_PERCENT = 20
-const BLACK_FRIDAY_ENDS    = new Date('2026-12-01T13:00:00Z') // end of Cyber Monday, Sydney time
+const BLACK_FRIDAY_ENDS    = new Date('2026-12-10T13:00:00Z') // end of 10 Dec, Sydney time (extended)
+/** Previous end date: products still on it are moved to the new one (admin-edited dates are left alone). */
+const PREVIOUS_ENDS        = [new Date('2026-12-01T13:00:00Z')]
 
 const CATEGORIES: Record<string, { name: string; description: string; sortOrder: number }> = {
   'gifts':      { name: 'Unique Australian Gifts', description: 'Ned Kelly figurines, display guitars and grooming sets', sortOrder: 1 },
@@ -99,6 +101,13 @@ async function main() {
       await prisma.product.create({ data: { ...data, slug: p.slug, stock: 25 } })
       created++
     }
+
+    // sale extension: move products still on an old Black Friday end date to the current one
+    const extended = await prisma.product.updateMany({
+      where: { saleLabel: 'Black Friday', saleEndsAt: { in: PREVIOUS_ENDS } },
+      data:  { saleEndsAt: BLACK_FRIDAY_ENDS },
+    })
+    if (extended.count) console.log(`[catalog] Black Friday extended to ${BLACK_FRIDAY_ENDS.toISOString()} on ${extended.count} products`)
 
     const hidden = await prisma.product.updateMany({
       where: { slug: { notIn: items.map(i => i.slug) }, isActive: true },

@@ -1,3 +1,5 @@
+import { ChristmasGiftStrip } from '@/components/xmas/ChristmasGiftStrip'
+import { CHRISTMAS } from '@/lib/constants'
 import { prisma }              from '@/lib/db'
 import { HeroSection }         from '@/components/home/HeroSection'
 import { TrustBar }            from '@/components/home/TrustBar'
@@ -116,6 +118,7 @@ export default async function HomePage() {
       <div className="overflow-x-clip bg-[rgba(11,10,9,0.4)]">
         <HeroSection />
         <DealTicker items={ticker} />
+        {CHRISTMAS.enabled && <ChristmasGiftStrip />}
         <div id="showroom" className="scroll-mt-24"><Showroom products={showroom} /></div>
         <TrustBar />
         <CollectorsVault collections={vault} />

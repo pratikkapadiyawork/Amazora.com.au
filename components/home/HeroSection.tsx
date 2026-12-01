@@ -4,7 +4,8 @@ import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ShieldCheck, Truck, ArrowDown } from 'lucide-react'
-import { BLACK_FRIDAY } from '@/lib/constants'
+import { BLACK_FRIDAY, CHRISTMAS } from '@/lib/constants'
+import { HangingBaubles } from '@/components/xmas/HangingBaubles'
 import { useCountdown, pad2 } from '@/hooks/useCountdown'
 import { Magnetic } from '@/components/motion/Magnetic'
 
@@ -24,6 +25,7 @@ export function HeroSection() {
         <div className="absolute bottom-[-30%] left-[-10%] w-[700px] h-[700px] rounded-full bg-[radial-gradient(closest-side,rgba(225,29,46,0.13),transparent)]" />
       </div>
       <GoldEmblemScene className="absolute inset-0" />
+      {CHRISTMAS.enabled && <HangingBaubles />}
       <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(90deg,rgba(11,10,9,0.85)_0%,rgba(11,10,9,0.35)_45%,transparent_70%)] max-lg:bg-[linear-gradient(0deg,rgba(11,10,9,0.95)_35%,transparent_75%)]" />
       <div
         aria-hidden
@@ -62,7 +64,7 @@ export function HeroSection() {
             className="mt-6 max-w-[34rem] text-[#C9BEA8] text-lg leading-relaxed"
           >
             Ned Kelly figurines, marble chess sets, milestone tankards and collector models.
-            Everything is <strong className="text-[#F3D27A] font-semibold">{BLACK_FRIDAY.percent}% off</strong> until Cyber Monday.
+            Everything is <strong className="text-[#F3D27A] font-semibold">{BLACK_FRIDAY.percent}% off</strong> until 10 December.
           </motion.p>
 
           <motion.div

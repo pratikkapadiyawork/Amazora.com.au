@@ -15,11 +15,12 @@ export function BlackFridayBar() {
         href="/shop"
         className="relative h-full max-w-[1280px] mx-auto px-4 flex items-center justify-center gap-2 text-[13px] font-medium"
       >
+        <span aria-hidden className="text-[#FFE9B0]">❄</span>
         <span className="font-display font-semibold tracking-wide">Black Friday:</span>
         <span className="hidden sm:inline">{BLACK_FRIDAY.percent}% off everything, ends in</span>
         <span className="sm:hidden">{BLACK_FRIDAY.percent}% off, ends in</span>
         <span className="tabular-nums font-bold" suppressHydrationWarning>
-          {t.ready ? `${t.days}d ${pad2(t.hours)}:${pad2(t.minutes)}:${pad2(t.seconds)}` : 'Cyber Monday'}
+          {t.ready ? `${t.days}d ${pad2(t.hours)}:${pad2(t.minutes)}:${pad2(t.seconds)}` : '10 December'}
         </span>
       </Link>
     </div>
