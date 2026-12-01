@@ -16,6 +16,8 @@ export function MotionDirector() {
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    // phones: scroll-linked transforms fight touch scrolling, so keep the page still
+    if (window.matchMedia('(pointer: coarse), (max-width: 767px)').matches) return
     const narrow = window.innerWidth < 768
     const anims: JSAnimation[] = []
     let cancelled = false

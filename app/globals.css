@@ -414,19 +414,20 @@
   *, *::before, *::after { box-sizing: border-box; }
 
   html {
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     scrollbar-gutter: stable;
-    overflow-y: scroll;
+    /* clip (not hidden): stops sideways overflow without turning html/body into extra
+       scroll containers, which made touch scrolling stick on phones */
+    overflow-x: clip;
   }
 
   body {
     font-family: var(--font-jakarta, 'Plus Jakarta Sans', system-ui, sans-serif);
     background-color: var(--color-teal);
     color: var(--color-navy);
-    overflow-x: hidden;
+    overflow-x: clip;
     font-size: 1rem;
     line-height: 1.7;
   }
@@ -716,4 +717,13 @@ input:not([type=checkbox]):not([type=radio]), select, textarea {
 /* cheaper glass on phones */
 @media (max-width: 767px) {
   :root { --glass-blur: 10px; }
+}
+
+/* Phones: backdrop blur on dozens of cards makes scrolling stutter. Use solid-ish glass instead. */
+@media (max-width: 767px), (pointer: coarse) {
+  :root { --glass-fill: rgba(20, 18, 16, 0.86); --glass-fill-2: rgba(28, 24, 20, 0.86); }
+  *, *::before, *::after { backdrop-filter: none !important; }
+  .bg-brand-navy, .bg-brand-navy-dark { background-color: rgba(15, 13, 11, 0.92) !important; }
+  .glass-panel { background: linear-gradient(145deg, rgba(36, 30, 22, 0.9), rgba(14, 12, 10, 0.88)); }
+  .glass-premium { background: #12100e !important; }
 }

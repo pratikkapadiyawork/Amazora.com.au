@@ -173,8 +173,13 @@ export default function GoldEmblemScene({ className = '' }: { className?: string
     // ── Size / input / visibility ────────────────────────────────
     // where the emblem sits: right half on wide screens, top centre on narrow ones
     const base = { x: 0, y: 0, s: 1 }
+    const touch = window.matchMedia('(pointer: coarse)').matches
+    let lastW = 0
     const resize = () => {
       const w = el.clientWidth || 1, h = el.clientHeight || 1
+      // phones fire height-only resizes while the address bar slides; re-sizing the GL canvas then janks scrolling
+      if (touch && lastW && w === lastW) return
+      lastW = w
       renderer.setSize(w, h, false)
       camera.aspect = w / h
       camera.position.z = 9

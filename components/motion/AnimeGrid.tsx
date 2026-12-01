@@ -34,6 +34,7 @@ export function AnimeGrid({ children, className = '' }: { children: ReactNode; c
     items.forEach(i => (i.style.pointerEvents = 'none'))
 
     // group cards by column (by their x position) and give columns opposite drift
+    if (window.matchMedia('(pointer: coarse), (max-width: 767px)').matches) return () => { entrance.revert() }
     const narrow = window.innerWidth < 768
     const amp = narrow ? 14 : 34
     const lefts = [...new Set(items.map(i => Math.round(i.offsetLeft)))].sort((a, b) => a - b)

@@ -6,15 +6,13 @@ import { SearchModal }  from '@/components/layout/SearchModal'
 import { SmoothScroll } from '@/components/motion/SmoothScroll'
 import { ScrollProgress } from '@/components/motion/ScrollProgress'
 import { IntroCurtain } from '@/components/motion/IntroCurtain'
-import { SiteBackgroundLoader } from '@/components/three/SiteBackgroundLoader'
-import { VectorLayer } from '@/components/motion/VectorLayer'
+import { SiteBackdrop } from '@/components/layout/SiteBackdrop'
 import { MotionDirector } from '@/components/motion/MotionDirector'
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative flex flex-col min-h-screen">
-      <SiteBackgroundLoader />
-      <VectorLayer />
+      <SiteBackdrop />
       <MotionDirector />
       <SmoothScroll />
       <ScrollProgress />

@@ -24,11 +24,11 @@ export function RevealHeading({
       duration: 1000, delay: stagger(22, { start: delay * 1000 }), ease: 'outExpo',
       autoplay: onScroll({ target: el, enter: 'bottom top', repeat: false }),
     })
-    const drift = animate(el, {
+    const drift = window.matchMedia('(pointer: coarse), (max-width: 767px)').matches ? null : animate(el, {
       y: [24, -24], ease: 'linear',
       autoplay: onScroll({ target: el, enter: 'bottom top', leave: 'top bottom', sync: true }),
     })
-    return () => { enter.revert(); drift.revert(); split.revert() }
+    return () => { enter.revert(); drift?.revert(); split.revert() }
   }, [delay])
 
   return <Tag ref={ref} className={className}>{children}</Tag>

@@ -119,8 +119,13 @@ export default function ShowroomScene({
     })
 
     // ── Camera framing ───────────────────────────────────────────
+    const touch = window.matchMedia('(pointer: coarse)').matches
+    let lastW = 0
     const resize = () => {
       const w = el.clientWidth || 1, h = el.clientHeight || 1
+      // phones fire height-only resizes while the address bar slides; re-sizing the GL canvas then janks scrolling
+      if (touch && lastW && w === lastW) return
+      lastW = w
       renderer.setSize(w, h, false)
       camera.aspect = w / h
       const narrow = w / h < 1.1
@@ -175,9 +180,16 @@ export default function ShowroomScene({
       target += velocity * 8
       target = Math.round(target / step) * step
     }
+    // the browser took the gesture (vertical page scroll): end the drag without treating it as a tap
+    const onCancel = () => {
+      if (!dragging) return
+      dragging = false; canvas.style.cursor = 'grab'; idle = 0
+      target = Math.round(target / step) * step
+    }
     canvas.addEventListener('pointerdown', onDown)
     window.addEventListener('pointermove', onMoveP, { passive: true })
     window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onCancel)
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') { target -= step; idle = 0 }
@@ -239,6 +251,7 @@ export default function ShowroomScene({
       canvas.removeEventListener('pointerdown', onDown)
       window.removeEventListener('pointermove', onMoveP)
       window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onCancel)
       el.removeEventListener('keydown', onKey)
       el.removeEventListener('showroom:nudge', onNudge)
       panels.forEach(p => { p.mat.dispose(); p.rmat.dispose() })
