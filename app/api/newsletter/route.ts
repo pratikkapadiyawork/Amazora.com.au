@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
             </p>
             <a href="https://amazora.com.au/shop"
               style="display:inline-block;margin-top:24px;padding:14px 32px;background:#D9A93F;color:#0B0A09;text-decoration:none;border-radius:999px;font-weight:700;">
-              Shop the Black Friday sale
+              Shop the collection
             </a>
           </div>
         `,

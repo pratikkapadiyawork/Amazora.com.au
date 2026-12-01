@@ -34,7 +34,7 @@ const jakarta = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL('https://amazora.com.au'),
   title: {
-    default:  'Amazora — Premium Gifts Australia | Black Friday Sale',
+    default:  'Amazora — Premium Gifts Australia',
     template: '%s | Amazora Australia',
   },
   description:
@@ -56,13 +56,13 @@ export const metadata: Metadata = {
     locale:   'en_AU',
     url:      'https://amazora.com.au',
     siteName: 'Amazora',
-    title:    'Amazora Black Friday — Premium Gifts Australia',
-    description: '20% off premium gifts this Black Friday. Free AU delivery over A$99.',
+    title:    'Amazora — Premium Gifts Australia',
+    description: 'Premium gifts for every occasion: Ned Kelly figurines, marble chess sets, tankards and collector models. Free AU delivery over A$99.',
     images: [{
       url:    'https://amazora.com.au/og-default.jpg',
       width:  1200,
       height: 630,
-      alt:    'Amazora Black Friday — Premium Gifts Australia',
+      alt:    'Amazora — Premium Gifts Australia',
     }],
   },
   twitter: {

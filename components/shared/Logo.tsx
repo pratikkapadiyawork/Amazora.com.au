@@ -1,4 +1,7 @@
+'use client'
+
 import Link from 'next/link'
+import { homeLinkClick } from '@/lib/scroll-to-top'
 
 /**
  * Amazora vector logo (gold octagon "A" emblem + Cinzel wordmark).
@@ -10,7 +13,7 @@ export function Logo({
   height = 36,
   priority = false,
 }: {
-  variant?: 'compact' | 'full' | 'mark' | 'black-friday'
+  variant?: 'compact' | 'full' | 'mark'
   className?: string
   height?: number
   priority?: boolean
@@ -19,11 +22,10 @@ export function Logo({
     compact:        { file: '/brand/amazora-logo-compact.svg', ratio: 340 / 64 },
     full:           { file: '/brand/amazora-logo.svg',         ratio: 531 / 124 },
     mark:           { file: '/brand/amazora-mark.svg',         ratio: 1 },
-    'black-friday': { file: '/brand/amazora-black-friday.svg', ratio: 531 / 132 },
   }[variant]
 
   return (
-    <Link href="/" aria-label="Amazora — return to homepage" className={`inline-flex items-center shrink-0 ${className}`}>
+    <Link href="/" onClick={homeLinkClick} aria-label="Amazora — return to homepage" className={`inline-flex items-center shrink-0 ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src.file}

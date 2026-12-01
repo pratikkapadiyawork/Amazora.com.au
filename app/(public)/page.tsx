@@ -20,9 +20,9 @@ import { DEFAULT_KEYWORDS, websiteJsonLd } from '@/lib/seo'
 export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title:       'Black Friday Sale — Premium Gifts Australia | Amazora',
+  title:       'Premium Gifts Australia | Amazora',
   description:
-    'Amazora Black Friday — 20% off premium gifts: Ned Kelly figurines, marble chess sets, milestone tankards, hip flasks, humidors and model planes. Free AU shipping over A$99.',
+    'Amazora premium gifts: Ned Kelly figurines, marble chess sets, milestone tankards, hip flasks, humidors and model planes. Free AU shipping over A$99.',
   keywords:    DEFAULT_KEYWORDS,
   alternates:  { canonical: 'https://amazora.com.au' },
   openGraph: {
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     description: 'Australia\'s premium gift marketplace. Search Amazora for curated luxury gifts with free delivery over A$99.',
     url:         'https://amazora.com.au',
     locale:      'en_AU',
-    images:      [{ url: '/og-default.jpg', width: 1200, height: 630, alt: 'Amazora Black Friday — premium gifts Australia' }],
+    images:      [{ url: '/og-default.jpg', width: 1200, height: 630, alt: 'Amazora — premium gifts Australia' }],
   },
 }
 
@@ -125,8 +125,8 @@ export default async function HomePage() {
         <CategoryGrid categories={tiles} />
         <FeaturedProducts
           products={featured}
-          title="Black Friday Icons"
-          subtitle="The pieces we would gift first, all 20% off."
+          title="Collector Favourites"
+          subtitle="The pieces we would gift first."
           id="featured"
           bg="parchment"
         />

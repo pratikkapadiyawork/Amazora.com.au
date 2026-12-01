@@ -21,7 +21,7 @@ export function CategoryGrid({ categories }: { categories: CategoryTile[] }) {
             <RevealHeading as="h2" className="font-display font-semibold text-[clamp(2rem,4.4vw,3.4rem)] leading-tight text-[#F4ECDC]">
               Shop by collection
             </RevealHeading>
-            <p className="text-[#A99F8C] mt-2">Every collection is part of the Black Friday sale.</p>
+            <p className="text-[#A99F8C] mt-2">Eight collections, each chosen to be given.</p>
           </div>
           <Link href="/shop" className="hidden md:inline-flex items-center gap-2 text-[#F3D27A] font-semibold hover:text-white transition-colors">
             View all <ArrowUpRight size={16} />

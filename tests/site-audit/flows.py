@@ -29,8 +29,8 @@ with sync_playwright() as p:
     cart_count = lambda: pg.evaluate("JSON.parse(localStorage.getItem('amazora-cart-v2')||'{}')?.state?.items?.reduce((n,i)=>n+i.qty,0) ?? 0")
 
     def hero_shop():
-        home(); pg.get_by_role('link', name='Shop the sale').click(); pg.wait_for_url(re.compile(r'/shop$'))
-    check('Hero: "Shop the sale" opens /shop', hero_shop)
+        home(); pg.get_by_role('link', name='Shop the collection').click(); pg.wait_for_url(re.compile(r'/shop$'))
+    check('Hero: "Shop the collection" opens /shop', hero_shop)
 
     def hero_showroom():
         home(); pg.get_by_role('link', name='Enter the showroom').click(); pg.wait_for_timeout(2500)
@@ -115,7 +115,7 @@ with sync_playwright() as p:
 
     def nav_links():
         for label, path in [('Gifts', '/category/gifts'), ('Accessories', '/category/leather'), ('Tankards', '/category/mugs'),
-                            ('Models', '/category/ships'), ('Decor', '/category/ceramic'), ('Black Friday', '/shop')]:
+                            ('Models', '/category/ships'), ('Decor', '/category/ceramic'), ('Shop all', '/shop')]:
             pg.goto(BASE + '/', wait_until='load'); pg.wait_for_timeout(600)
             pg.locator('header nav').get_by_role('link', name=label, exact=True).click()
             pg.wait_for_url(re.compile(re.escape(path) + '$'))
@@ -166,6 +166,17 @@ with sync_playwright() as p:
         nav.get_by_role('button', name=re.compile('Cart', re.I)).click(); pg.wait_for_timeout(600)
         expect(pg.get_by_role('dialog', name='Shopping cart')).to_be_visible()
     check('Mobile: bottom nav search + cart buttons', mobile_nav)
+
+    def home_scrolls_top():
+        pg.goto(BASE + '/', wait_until='load'); pg.wait_for_timeout(1200)
+        pg.evaluate('scrollTo(0, 1800)'); pg.wait_for_timeout(600)
+        pg.locator('nav a[aria-label="Home"]').click(); pg.wait_for_timeout(1500)
+        assert pg.evaluate('scrollY') < 5, 'Home tab did not scroll to top'
+        pg.goto(BASE + '/saved', wait_until='load'); pg.wait_for_timeout(800)
+        pg.locator('nav a[aria-label="Home"]').click(); pg.wait_for_timeout(2000)
+        assert pg.evaluate('location.pathname') == '/', 'Home tab did not open the homepage'
+    check('Mobile: Home tab opens homepage, and scrolls to top when already there', home_scrolls_top)
+
 
     def mobile_cards():
         pg.goto(BASE + '/shop', wait_until='load'); pg.wait_for_timeout(2000)

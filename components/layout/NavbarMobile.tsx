@@ -1,5 +1,6 @@
 ﻿'use client'
 
+import { homeLinkClick } from '@/lib/scroll-to-top'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -111,6 +112,7 @@ export function NavbarMobile() {
                   <Link
                     key={tab.id}
                     href={tab.href}
+                    onClick={tab.href === '/' ? homeLinkClick : undefined}
                     className="flex-1 flex items-stretch"
                     aria-label={`${tab.label}${badge ? ` (${badge})` : ''}`}
                   >

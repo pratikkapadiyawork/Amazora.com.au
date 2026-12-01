@@ -6,7 +6,7 @@ export function DealTicker({ items }: { items: TickerItem[] }) {
   if (!items.length) return null
   const row = [...items, ...items]
   return (
-    <div className="relative bg-[#E11D2E] text-white overflow-hidden border-y border-black/30" aria-label="Black Friday deals">
+    <div className="relative bg-[linear-gradient(90deg,#6E0C16,#A3121F_50%,#6E0C16)] text-white overflow-hidden border-y border-[#D9A93F]/25" aria-label="Featured gifts">
       <div className="flex w-max bf-marquee py-3.5">
         {row.map((it, i) => (
           <Link key={i} href={`/shop/${it.slug}`} className="flex items-center gap-3 px-7 whitespace-nowrap text-[13px] hover:text-[#FBE7A1] transition-colors">

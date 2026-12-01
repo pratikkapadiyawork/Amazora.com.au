@@ -14,7 +14,6 @@ export function ChristmasGiftStrip() {
         <h2 id="xmas-gifts" className="font-display font-semibold text-2xl md:text-3xl text-[#F5EDE0]">
           Christmas gift ideas <span aria-hidden className="text-[#E11D2E]">✦</span>
         </h2>
-        <p className="hidden md:block text-sm text-[#C9BEA8]">Every gift is still 20% off.</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {LINKS.map(l => (

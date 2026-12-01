@@ -2,7 +2,9 @@
  * Catalog sync — runs before `next build` on Vercel production builds.
  *
  * Source of truth: lib/catalog-data.json (generated from the Google Drive "Product" folders).
- *  - Creates any catalog product that is not in the database yet (with the Black Friday price applied).
+ *  - Creates any catalog product that is not in the database yet, at its full catalog price.
+ *  - Ends the Black Friday sale (owner's request, 1 Dec 2026): products still carrying the
+ *    'Black Friday' sale go back to their catalog price. Other sales set in /admin/sales are kept.
  *  - Re-activates catalog products; keeps existing prices so admin sale changes are never overwritten.
  *  - Hides (isActive = false) every product that is NOT in the catalog. Nothing is deleted,
  *    so past orders keep their product links.
@@ -15,11 +17,9 @@ import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '@prisma/client'
 import catalog from '../lib/catalog-data.json'
 
-/** Black Friday launch discount applied to newly created products. Change via /admin/sales afterwards. */
-const BLACK_FRIDAY_PERCENT = 20
-const BLACK_FRIDAY_ENDS    = new Date('2026-12-10T13:00:00Z') // end of 10 Dec, Sydney time (extended)
-/** Previous end date: products still on it are moved to the new one (admin-edited dates are left alone). */
-const PREVIOUS_ENDS        = [new Date('2026-12-01T13:00:00Z')]
+/** Tag marking products this script created/adopted ('black-friday' was the old marker). */
+const SYNC_TAG   = 'amazora-catalog'
+const OLD_TAGS   = ['black-friday']
 
 const CATEGORIES: Record<string, { name: string; description: string; sortOrder: number }> = {
   'gifts':      { name: 'Unique Australian Gifts', description: 'Ned Kelly figurines, display guitars and grooming sets', sortOrder: 1 },
@@ -35,10 +35,6 @@ const CATEGORIES: Record<string, { name: string; description: string; sortOrder:
 interface CatalogItem {
   slug: string; name: string; category: string; price: number; images: string[]
   shortDesc: string; description: string; tags: string[]; featured: boolean; sku: string; sort: number
-}
-
-function salePrice(list: number): number {
-  return Number((Math.round(list * (1 - BLACK_FRIDAY_PERCENT / 100)) - 0.05).toFixed(2))
 }
 
 async function main() {
@@ -69,25 +65,25 @@ async function main() {
         name:         p.name,
         shortDesc:    p.shortDesc,
         description:  p.description,
-        price:        salePrice(p.price),
-        comparePrice: p.price,
-        isOnSale:     true,
-        salePercent:  BLACK_FRIDAY_PERCENT,
-        saleLabel:    'Black Friday',
-        saleEndsAt:   BLACK_FRIDAY_ENDS,
+        price:        p.price,
+        comparePrice: null,
+        isOnSale:     false,
+        salePercent:  null,
+        saleLabel:    null,
+        saleEndsAt:   null,
         sku:          p.sku,
         images:       p.images,
         categoryId:   catIds[p.category],
         isActive:     true,
         isFeatured:   p.featured,
-        tags:         [...p.tags, 'black-friday'],
+        tags:         [...p.tags, SYNC_TAG],
         seoTitle:     `${p.name} | Buy Online Australia — Amazora`,
         seoDesc:      p.shortDesc.slice(0, 155),
         // stagger createdAt so "New Arrivals" keeps the catalog order
         createdAt:    new Date(Date.UTC(2026, 10, 27, 0, 0, 0) - p.sort * 1000),
       }
       const exists = await prisma.product.findUnique({ where: { slug: p.slug }, select: { id: true, tags: true } })
-      if (exists?.tags.includes('black-friday')) {
+      if (exists && (exists.tags.includes(SYNC_TAG) || exists.tags.some(t => OLD_TAGS.includes(t)))) {
         // already synced once — keep any price/sale edits made in /admin/sales
         await prisma.product.update({ where: { slug: p.slug }, data: { isActive: true, images: p.images } })
         continue
@@ -102,12 +98,27 @@ async function main() {
       created++
     }
 
-    // sale extension: move products still on an old Black Friday end date to the current one
-    const extended = await prisma.product.updateMany({
-      where: { saleLabel: 'Black Friday', saleEndsAt: { in: PREVIOUS_ENDS } },
-      data:  { saleEndsAt: BLACK_FRIDAY_ENDS },
+    // end the Black Friday sale: back to the catalog price, and swap the old marker tag
+    const listPrice = new Map(items.map(i => [i.slug, i.price]))
+    const synced = await prisma.product.findMany({
+      where:  { slug: { in: items.map(i => i.slug) } },
+      select: { id: true, slug: true, tags: true, saleLabel: true },
     })
-    if (extended.count) console.log(`[catalog] Black Friday extended to ${BLACK_FRIDAY_ENDS.toISOString()} on ${extended.count} products`)
+    let ended = 0
+    for (const row of synced) {
+      const hadOldTag = row.tags.some(t => OLD_TAGS.includes(t))
+      const isBlackFriday = row.saleLabel === 'Black Friday'
+      if (!hadOldTag && !isBlackFriday) continue
+      const tags = [...new Set([...row.tags.filter(t => !OLD_TAGS.includes(t)), SYNC_TAG])]
+      await prisma.product.update({
+        where: { id: row.id },
+        data:  isBlackFriday
+          ? { tags, price: listPrice.get(row.slug)!, comparePrice: null, isOnSale: false, salePercent: null, saleLabel: null, saleEndsAt: null }
+          : { tags },
+      })
+      if (isBlackFriday) ended++
+    }
+    if (ended) console.log(`[catalog] Black Friday sale ended on ${ended} products (back to catalog price)`)
 
     const hidden = await prisma.product.updateMany({
       where: { slug: { notIn: items.map(i => i.slug) }, isActive: true },

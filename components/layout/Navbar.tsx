@@ -14,7 +14,6 @@ import { useWishlistStore } from '@/store/wishlistStore'
 import { useUIStore }       from '@/store/uiStore'
 import { NAV_LINKS }        from '@/lib/constants'
 import { Logo }             from '@/components/shared/Logo'
-import { BlackFridayBar }   from '@/components/layout/BlackFridayBar'
 
 export function Navbar() {
   const pathname       = usePathname()
@@ -58,7 +57,6 @@ export function Navbar() {
         animate={{ y: hidden ? -110 : 0 }}
         transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
       >
-        <BlackFridayBar />
         <div className="relative">
         {/* Animated glass background */}
         <motion.div

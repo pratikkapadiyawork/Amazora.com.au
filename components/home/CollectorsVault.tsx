@@ -98,7 +98,7 @@ export function CollectorsVault({ collections }: { collections: VaultCollection[
               </AnimatePresence>
               {off > 0 && (
                 <div className="absolute top-5 left-5 flex items-center gap-2">
-                  <span className="bg-[#E11D2E] text-white text-sm font-bold px-3 py-1.5 rounded-sm">Black Friday −{off}%</span>
+                  <span className="bg-[#E11D2E] text-white text-sm font-bold px-3 py-1.5 rounded-sm">Sale −{off}%</span>
                 </div>
               )}
               <div className="absolute bottom-5 right-5 bg-black/75 backdrop-blur text-[#F4ECDC] text-xs px-3 py-1.5 rounded-full tabular-nums">

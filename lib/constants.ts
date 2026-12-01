@@ -49,7 +49,7 @@ export const PAYMENT_METHODS = [
 ] as const
 
 export const NAV_LINKS = [
-  { href: '/shop',               label: 'Black Friday' },
+  { href: '/shop',               label: 'Shop all' },
   { href: '/category/gifts',     label: 'Gifts'        },
   { href: '/category/leather',   label: 'Accessories'  },
   { href: '/category/mugs',      label: 'Tankards'     },
@@ -76,13 +76,6 @@ export function avgRating(reviews: { rating: number }[]): number {
   if (!reviews.length) return 0
   return reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
 }
-
-/** Black Friday campaign — keep in sync with scripts/sync-catalog.ts */
-export const BLACK_FRIDAY = {
-  label:   'Black Friday',
-  percent: 20,
-  endsAt:  '2026-12-10T13:00:00Z', // midnight Sydney at the end of 10 Dec (extended from 1 Dec)
-} as const
 
 /** Christmas touches (snowfall, hero baubles, gift-ideas row). Set enabled to false after Christmas. */
 export const CHRISTMAS = { enabled: true }

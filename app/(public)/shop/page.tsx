@@ -5,7 +5,6 @@ import { ProductCard }      from '@/components/shop/ProductCard'
 import { ShopFiltersBar }   from '@/components/shop/ShopFiltersBar'
 import type { ProductCard as T } from '@/types'
 import type { Prisma }      from '@prisma/client'
-import { BLACK_FRIDAY }     from '@/lib/constants'
 import { AnimeGrid } from '@/components/motion/AnimeGrid'
 
 export const revalidate = 3600
@@ -80,11 +79,8 @@ export default async function ShopPage({ searchParams }: PageProps) {
       {/* Header */}
       <div className="relative overflow-hidden border-b border-[rgba(217,169,63,0.16)] bg-[radial-gradient(ellipse_at_20%_0%,rgba(80,58,22,0.35)_0%,rgba(11,10,9,0.4)_60%)] backdrop-blur-sm py-14 px-4">
         <div className="max-w-7xl mx-auto relative">
-          <p className="inline-flex items-center text-sm font-bold text-white bg-[#E11D2E] px-3 py-1 mb-4 rounded-sm">
-            Black Friday −{BLACK_FRIDAY.percent}%
-          </p>
           <h1 className="font-display font-semibold text-4xl md:text-5xl text-gold-grad">
-            {params.q ? `Search: “${params.q}”` : 'The Black Friday Collection'}
+            {params.q ? `Search: “${params.q}”` : 'The Amazora Collection'}
           </h1>
           <p className="text-[#A99F8C] mt-3">{total} {total === 1 ? 'piece' : 'pieces'}, with free delivery in Australia over A$99</p>
         </div>

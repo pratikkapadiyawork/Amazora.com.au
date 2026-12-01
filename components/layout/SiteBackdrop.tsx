@@ -1,6 +1,6 @@
 /**
  * Calm, static black-and-gold page background (no animation, no WebGL).
- * One fixed layer: soft gold light from the top-right, a faint Black Friday red glow
+ * One fixed layer: soft gold light from the top-right, a faint red glow
  * bottom-left, and a single thin gold octagon echoing the logo.
  */
 const oct = (cx: number, cy: number, r: number) =>
