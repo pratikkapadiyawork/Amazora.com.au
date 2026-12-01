@@ -1,5 +1,6 @@
 'use client'
 
+import { INTERNAL_TAGS, sizeFor } from '@/lib/product-sizes'
 import { useState }          from 'react'
 import Link                  from 'next/link'
 import { motion }            from 'framer-motion'
@@ -26,6 +27,8 @@ export function ProductDetail({ product }: Props) {
   const wished   = useWishlistStore(s => s.hasItem(product.id))
   const rating   = avgRating(product.reviews)
   const onSale   = !!product.comparePrice && Number(product.comparePrice) > Number(product.price)
+  const sizes       = sizeFor(product.slug)
+  const visibleTags = product.tags.filter(t => !INTERNAL_TAGS.has(t))
   const imgs     = product.images.length > 0 ? product.images : ['']
 
   const handleAdd = () => {
@@ -178,7 +181,7 @@ export function ProductDetail({ product }: Props) {
             {[
               { icon: Truck,     label: 'Free shipping', sub: 'Orders over A$99'     },
               { icon: Shield,    label: 'Secure payment', sub: 'SSL encrypted'        },
-              { icon: RefreshCw, label: 'Easy returns',  sub: '30-day hassle-free'    },
+              { icon: RefreshCw, label: 'Free returns',  sub: 'Within 7 days'         },
             ].map(({ icon: Icon, label, sub }) => (
               <div key={label} className="flex flex-col items-center text-center gap-1">
                 <div className="w-9 h-9 rounded-xl bg-brand-teal/10 flex items-center justify-center">
@@ -201,9 +204,24 @@ export function ProductDetail({ product }: Props) {
           ))}
         </div>
 
-        {product.tags.length > 0 && (
+        {sizes && (
+          <div className="mt-6">
+            <h3 className="text-base font-semibold text-brand-navy mb-2">Size</h3>
+            <dl className="divide-y divide-white/10 rounded-xl border border-white/10 overflow-hidden text-sm">
+              {sizes.map(row => (
+                <div key={row.label} className="flex justify-between gap-4 px-4 py-2.5">
+                  <dt className="text-brand-muted">{row.label}</dt>
+                  <dd className="text-brand-navy font-medium text-right">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2 text-xs text-brand-muted">Measurements are approximate.</p>
+          </div>
+        )}
+
+        {visibleTags.length > 0 && (
           <div className="mt-6 flex flex-wrap gap-2">
-            {product.tags.map(tag => (
+            {visibleTags.map(tag => (
               <Link
                 key={tag}
                 href={`/shop?q=${encodeURIComponent(tag)}`}

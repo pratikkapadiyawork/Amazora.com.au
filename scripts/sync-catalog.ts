@@ -120,6 +120,15 @@ async function main() {
     }
     if (ended) console.log(`[catalog] Black Friday sale ended on ${ended} products (back to catalog price)`)
 
+    // welcome coupon: 10% off a first order (first-order rule enforced in lib/coupons.ts).
+    // Created once; later edits in the database (value, expiry, active) are kept.
+    const welcome = await prisma.coupon.upsert({
+      where:  { code: 'AMAZORA10' },
+      create: { code: 'AMAZORA10', type: 'PERCENTAGE', value: 10, isActive: true },
+      update: {},
+    })
+    console.log(`[catalog] coupon ${welcome.code}: ${Number(welcome.value)}% ${welcome.isActive ? 'active' : 'inactive'}`)
+
     const hidden = await prisma.product.updateMany({
       where: { slug: { notIn: items.map(i => i.slug) }, isActive: true },
       data:  { isActive: false, isFeatured: false },

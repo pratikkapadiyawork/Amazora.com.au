@@ -3,7 +3,7 @@ import { Truck, ShieldCheck, RotateCcw, MapPin } from 'lucide-react'
 const TRUST_ITEMS = [
   { icon: Truck,       title: 'Free AU Delivery', desc: 'On orders over A$99' },
   { icon: ShieldCheck, title: 'Secure Checkout',  desc: 'Stripe · SSL encrypted' },
-  { icon: RotateCcw,   title: '30-Day Returns',   desc: 'Hassle-free returns' },
+  { icon: RotateCcw,   title: '7-Day Returns',    desc: 'Free returns' },
   { icon: MapPin,      title: 'Australian Owned', desc: 'Locally operated' },
 ]
 

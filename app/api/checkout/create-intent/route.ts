@@ -22,12 +22,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Please complete all delivery fields' }, { status: 400 })
     }
 
-    const priced = await priceCartFromDatabase(items, shipping ?? 'standard', coupon)
+    const priced = await priceCartFromDatabase(items, shipping ?? 'standard', coupon, form.email)
     if (!priced.ok) {
       return NextResponse.json({ error: priced.error }, { status: 400 })
     }
 
-    const { lines, subtotal, discount, shippingCost, tax, total, couponCode } = priced.order
+    const { lines, subtotal, discount, shippingCost, tax, total, couponCode, shippingMethod } = priced.order
 
     const order = await prisma.order.create({
       data: {
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
           state:    form.state,
           postcode: form.postcode,
         },
-        shippingMethod: shipping ?? 'standard',
+        shippingMethod,
         subtotal,
         shippingCost,
         discount,
@@ -74,13 +74,15 @@ export async function POST(req: Request) {
         orderNumber:    order.orderNumber,
         email:          form.email,
         name:           `${form.firstName} ${form.lastName}`.trim(),
-        shippingMethod: shipping ?? 'standard',
+        shippingMethod,
         subtotal:       String(subtotal),
         discount:       String(discount),
         shipping:       String(shippingCost),
         tax:            String(tax.toFixed(2)),
       },
       automatic_payment_methods: { enabled: true },
+      // owner removed these options (1 Dec 2026); keeps them out even if enabled in the Stripe dashboard
+      excluded_payment_method_types: ['klarna', 'zip'],
     })
 
     await prisma.order.update({

@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db'
 import { SHIPPING } from '@/lib/constants'
+import { FIRST_ORDER_MESSAGE, hasPaidOrder, isFirstOrderCoupon } from '@/lib/coupons'
 import type { Product, Variant } from '@prisma/client'
 
 export interface CartLineInput {
@@ -26,6 +27,8 @@ export interface PricedOrder {
   tax: number
   total: number
   couponCode: string | null
+  /** the shipping option actually charged */
+  shippingMethod: string
 }
 
 function unitPrice(product: Product, variants: Variant[], variantName?: string): number {
@@ -48,6 +51,8 @@ export async function priceCartFromDatabase(
   items: CartLineInput[],
   shippingId: string,
   couponCode?: string | null,
+  /** customer email when known; first-order coupons are refused if it already has a paid order */
+  email?: string | null,
 ): Promise<{ ok: true; order: PricedOrder } | { ok: false; error: string }> {
   if (!items?.length) {
     return { ok: false, error: 'Cart is empty' }
@@ -109,6 +114,9 @@ export async function priceCartFromDatabase(
     if (minOrder != null && subtotal < minOrder) {
       return { ok: false, error: `Minimum order of A$${minOrder.toFixed(2)} required for this coupon` }
     }
+    if (isFirstOrderCoupon(c.code) && email?.trim() && await hasPaidOrder(email)) {
+      return { ok: false, error: FIRST_ORDER_MESSAGE }
+    }
     discount =
       c.type === 'PERCENTAGE'
         ? Math.round(subtotal * (Number(c.value) / 100) * 100) / 100
@@ -118,7 +126,8 @@ export async function priceCartFromDatabase(
 
   const shipOpt = SHIPPING.find(s => s.id === shippingId) ?? SHIPPING[0]
   const freeShip = subtotal - discount >= 99
-  const shippingCost = freeShip && shippingId === 'standard' ? 0 : shipOpt.price
+  // compare the option actually used: unknown ids (e.g. the retired 'overnight') fall back to standard
+  const shippingCost = freeShip && shipOpt.id === 'standard' ? 0 : shipOpt.price
   const total = Math.max(0, subtotal - discount + shippingCost)
   const tax = total * (0.10 / 1.10)
 
@@ -132,6 +141,7 @@ export async function priceCartFromDatabase(
       tax,
       total,
       couponCode: appliedCoupon,
+      shippingMethod: shipOpt.id,
     },
   }
 }

@@ -1,5 +1,6 @@
 ﻿'use client'
 
+import { WELCOME_COUPON } from '@/lib/coupons-public'
 import { motion, AnimatePresence } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -112,7 +113,7 @@ export function CartDrawer() {
       const data = await res.json()
       if (data.valid) {
         setCoupon({ code: couponInput.trim(), discount: data.discount, type: data.type })
-        toast.success(`Coupon applied! You save ${formatPrice(data.discount)}`)
+        toast.success(`Coupon applied! You save ${formatPrice(data.amount ?? data.discount)}`)
         setCouponInput('')
       } else {
         toast.error(data.message ?? 'Invalid coupon code')
@@ -275,6 +276,7 @@ export function CartDrawer() {
               <div className="flex-none px-5 py-4 space-y-3 border-t border-white/10 bg-black/20">
                 {/* Coupon */}
                 {!coupon ? (
+                  <div>
                   <div className="flex gap-2">
                     <div className="relative flex-1">
                       <Tag
@@ -297,6 +299,14 @@ export function CartDrawer() {
                     >
                       {couponLoading ? '…' : 'Apply'}
                     </motion.button>
+                  </div>
+                    <button
+                      type="button"
+                      onClick={() => setCouponInput(WELCOME_COUPON.code)}
+                      className="mt-2 text-left text-xs text-white/60 hover:text-white/80"
+                    >
+                      First order? Use <span className="font-semibold text-[#F3D27A]">{WELCOME_COUPON.code}</span> for {WELCOME_COUPON.percent}% off
+                    </button>
                   </div>
                 ) : (
                   <div className="flex items-center justify-between bg-brand-red/15 rounded-lg px-3 py-2">

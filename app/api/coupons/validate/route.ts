@@ -1,9 +1,10 @@
 import { prisma } from '@/lib/db'
 import { NextRequest, NextResponse } from 'next/server'
 import { priceCartFromDatabase } from '@/lib/checkout-pricing'
+import { FIRST_ORDER_MESSAGE, hasPaidOrder, isFirstOrderCoupon } from '@/lib/coupons'
 
 export async function POST(req: NextRequest) {
-  const { code, items, shipping } = await req.json()
+  const { code, items, shipping, email } = await req.json()
 
   if (!code) {
     return NextResponse.json({ valid: false, message: 'No coupon code provided' })
@@ -35,6 +36,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ valid: false, message: 'This coupon has reached its usage limit' })
   }
 
+  if (isFirstOrderCoupon(coupon.code) && typeof email === 'string' && email.trim() && await hasPaidOrder(email)) {
+    return NextResponse.json({ valid: false, message: FIRST_ORDER_MESSAGE })
+  }
+
   const minOrder = coupon.minOrder ? Number(coupon.minOrder) : null
   if (minOrder !== null && subtotal < minOrder) {
     return NextResponse.json({
@@ -49,9 +54,12 @@ export async function POST(req: NextRequest) {
       ? subtotal * (value / 100)
       : Math.min(value, subtotal)
 
+  // the cart stores a percentage for 'pct' coupons and dollars for 'fixed' ones; `amount` is the saving now
   return NextResponse.json({
     valid:    true,
-    discount: Math.round(discount * 100) / 100,
+    discount: coupon.type === 'PERCENTAGE' ? value : Math.round(discount * 100) / 100,
+    amount:   Math.round(discount * 100) / 100,
     type:     coupon.type === 'PERCENTAGE' ? 'pct' : 'fixed',
+    note:     isFirstOrderCoupon(coupon.code) ? 'First order only — checked against your email at payment.' : undefined,
   })
 }

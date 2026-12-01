@@ -743,7 +743,7 @@ input:not([type=checkbox]):not([type=radio]), select, textarea {
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
-.xmas-flake-char { background: none; border-radius: 0; text-shadow: 0 0 6px rgba(243, 210, 122, 0.5); }
+.xmas-flake-char { background: none; border-radius: 0; filter: drop-shadow(0 0 2px rgba(243, 210, 122, 0.45)); }
 @keyframes xmas-fall {
   0%   { transform: translate3d(0, 0, 0); opacity: 0; }
   8%   { opacity: 0.85; }

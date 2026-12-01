@@ -57,7 +57,7 @@ export function PaymentBadges({
           <svg width="11" height="13" viewBox="0 0 11 13" fill="currentColor" aria-hidden="true">
             <path d="M5.5 0L0 2v4c0 3.31 2.34 6.41 5.5 7 3.16-.59 5.5-3.69 5.5-7V2L5.5 0zm0 6h4.5c-.24 2.41-1.97 4.55-4.5 5.17V6H1V3.12L5.5 1.5 10 3.12V6H5.5z" />
           </svg>
-          256-bit SSL · Australian business · 30-day returns
+          256-bit SSL · Australian business · 7-day free returns
         </p>
       )}
     </div>

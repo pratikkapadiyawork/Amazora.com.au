@@ -18,10 +18,9 @@ export default function ShippingPage() {
       <ul>
         <li><strong>Standard (5–8 business days)</strong> — A$9.99, or <strong>FREE</strong> over A$99</li>
         <li><strong>Express (2–3 business days)</strong> — A$14.99</li>
-        <li><strong>Overnight (1 business day, metro)</strong> — A$24.99</li>
       </ul>
       <h2>Processing time</h2>
-      <p>Orders are packed within 1–2 business days. You will receive a tracking email once dispatched via Australia Post or Startrack.</p>
+      <p>Orders are packed within 1–2 business days. You will receive a tracking email once dispatched via Australia Post.</p>
       <h2>Remote & regional areas</h2>
       <p>Additional 2–4 days may apply for remote postcodes. PO boxes are accepted for standard parcels.</p>
       <h2>Questions?</h2>

@@ -7,7 +7,7 @@ import { NewsletterForm } from './NewsletterForm'
 
 const HELP_LINKS = [
   { href: '/shipping', label: 'Shipping Info'    },
-  { href: '/returns',  label: '30-Day Returns'   },
+  { href: '/returns',  label: '7-Day Free Returns' },
   { href: '/contact',  label: 'Contact Us'       },
   { href: '/about',    label: 'Our Story'        },
   { href: '/blog',     label: 'Gift Guides'      },
@@ -34,7 +34,7 @@ export function Footer() {
             <div className="flex flex-col gap-2 text-sm text-white/40 mb-6">
               <span>🇦🇺 Proudly Australian Business</span>
               <span>📦 Free shipping over A$99</span>
-              <span>↩ 30-day hassle-free returns</span>
+              <span>↩ 7-day free returns</span>
             </div>
             <SocialLinks />
           </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { WELCOME_COUPON } from '@/lib/coupons-public'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Link                    from 'next/link'
 import { motion }              from 'framer-motion'
@@ -116,6 +117,7 @@ export function CheckoutClient() {
         code:     couponInput.trim(),
         items:    cartLinesForQuote(items),
         shipping: shippingId,
+        email:    form.email || undefined,
       }),
     })
     const data = await res.json()
@@ -270,6 +272,13 @@ export function CheckoutClient() {
                       </button>
                     </div>
                     {couponError && <p className="text-red-500 text-xs mt-1">{couponError}</p>}
+                    <button
+                      type="button"
+                      onClick={() => setCouponInput(WELCOME_COUPON.code)}
+                      className="mt-2 text-left text-xs text-brand-muted hover:text-brand-navy"
+                    >
+                      First order? Use <span className="font-semibold text-[#F3D27A]">{WELCOME_COUPON.code}</span> for {WELCOME_COUPON.percent}% off
+                    </button>
                   </div>
                 ) : (
                   <div className="flex items-center justify-between bg-green-50 rounded-xl px-4 py-3 border border-green-200 border-t">

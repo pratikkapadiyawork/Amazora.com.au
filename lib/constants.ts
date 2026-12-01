@@ -23,7 +23,6 @@ export const COMMERCE = {
 export const SHIPPING = [
   { id: 'standard',  label: 'Standard Delivery',  price: 9.99,  days: '5–8 business days', carrier: 'Australia Post'           },
   { id: 'express',   label: 'Express Delivery',   price: 14.99, days: '2–3 business days', carrier: 'Australia Post Express'   },
-  { id: 'overnight', label: 'Overnight Delivery', price: 24.99, days: '1 business day',    carrier: 'Startrack Overnight'      },
 ] as const
 
 export const CATEGORIES = [
@@ -39,13 +38,10 @@ export const CATEGORIES = [
 
 export const PAYMENT_METHODS = [
   { id: 'visa',     label: 'Visa',       bg: '#1A1F71', text: '#fff', abbr: 'VISA'     },
-  { id: 'mc',       label: 'Mastercard', bg: '#252525', text: '#fff', abbr: 'MC'       },
   { id: 'amex',     label: 'Amex',       bg: '#007BC1', text: '#fff', abbr: 'AMEX'     },
   { id: 'apple',    label: 'Apple Pay',  bg: '#000000', text: '#fff', abbr: '⬛ Pay'   },
   { id: 'paypal',   label: 'PayPal',     bg: '#003087', text: '#fff', abbr: 'PayPal'   },
   { id: 'afterpay', label: 'Afterpay',   bg: '#B2FCE4', text: '#000', abbr: 'Afterpay' },
-  { id: 'klarna',   label: 'Klarna',     bg: '#FFB3C7', text: '#000', abbr: 'Klarna'   },
-  { id: 'zip',      label: 'Zip',        bg: '#AA8FFF', text: '#fff', abbr: 'Zip'      },
 ] as const
 
 export const NAV_LINKS = [
