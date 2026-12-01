@@ -132,7 +132,7 @@ export function CartDrawer() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-drawer bg-brand-navy/70 backdrop-blur-md"
+            className="amz-overlay fixed inset-0 z-drawer bg-brand-navy/70 backdrop-blur-md"
             style={{ zIndex: 250 }}
             onClick={closeCart}
             aria-hidden="true"
@@ -147,8 +147,8 @@ export function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', stiffness: 280, damping: 30, mass: 0.8 }}
-            className="fixed inset-y-0 right-0 z-drawer w-full max-w-[440px] flex flex-col overflow-hidden shadow-[-24px_0_80px_rgba(0,0,0,0.5)] isolate"
-            style={{ zIndex: 251, background: 'rgba(15,13,11,0.4)' }}
+            className="amz-sheet fixed inset-y-0 right-0 z-drawer w-full max-w-[440px] flex flex-col overflow-hidden shadow-[-24px_0_80px_rgba(0,0,0,0.5)] isolate"
+            style={{ zIndex: 251 }}
           >
             {/* Header */}
             <div className="flex-none flex items-center justify-between px-5 py-4 border-b border-white/10">

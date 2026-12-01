@@ -2,7 +2,8 @@ import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 import { NextResponse }                         from 'next/server'
 
 const isAdmin    = createRouteMatcher(['/admin(.*)'])
-const isAccount  = createRouteMatcher(['/account(.*)'])
+// /account itself shows a sign-in card when signed out; deeper account pages need a session
+const isAccount  = createRouteMatcher(['/account/(.*)'])
 
 export default clerkMiddleware(async (auth, req) => {
   const { userId, sessionClaims } = await auth()

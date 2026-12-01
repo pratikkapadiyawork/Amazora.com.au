@@ -198,7 +198,7 @@ export function ProductCatalog({ products, categories, total }: Props) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-brand-navy/50 z-[280]"
+              className="amz-overlay fixed inset-0 bg-brand-navy/50 z-[280]"
               onClick={() => setFiltersOpen(false)}
             />
             <motion.aside
@@ -206,7 +206,7 @@ export function ProductCatalog({ products, categories, total }: Props) {
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-              className="fixed bottom-0 left-0 right-0 z-[281] bg-white rounded-t-3xl p-6 pb-10 max-h-[70vh] overflow-y-auto"
+              className="amz-sheet fixed bottom-0 left-0 right-0 z-[281] bg-white rounded-t-3xl p-6 pb-10 max-h-[70vh] overflow-y-auto"
             >
               <div className="flex items-center justify-between mb-6">
                 <h2 className="font-bold text-brand-navy text-lg">Filter & sort</h2>

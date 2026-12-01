@@ -759,3 +759,14 @@ input:not([type=checkbox]):not([type=radio]), select, textarea {
   .xmas-snow { display: none; }
   .xmas-sway { animation: none; }
 }
+
+/* ═══ DRAWERS, SHEETS, OVERLAYS ═══
+   Panels that sit over the page must be readable on their own: on desktop a dark glass with blur,
+   on phones (no blur, for smooth scrolling) a solid panel and a darker scrim. */
+.amz-sheet { background: rgba(17, 15, 13, 0.9) !important; -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%); }
+.amz-overlay { background-color: rgba(5, 4, 3, 0.6) !important; }
+@media (max-width: 767px), (pointer: coarse) {
+  .amz-sheet { background: #110F0D !important; }
+  .amz-overlay { background-color: rgba(5, 4, 3, 0.82) !important; }
+}
+.amz-card { background: linear-gradient(160deg, #1A1713, #110F0D); border: 1px solid rgba(217, 169, 63, 0.2); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); }
