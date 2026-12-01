@@ -73,5 +73,5 @@ export function avgRating(reviews: { rating: number }[]): number {
   return reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
 }
 
-/** Christmas touches (snowfall, hero baubles, gift-ideas row). Set enabled to false after Christmas. */
+/** Christmas touches (snowfall, hero baubles). Set enabled to false after Christmas. */
 export const CHRISTMAS = { enabled: true }
