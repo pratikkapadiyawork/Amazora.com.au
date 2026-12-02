@@ -101,8 +101,9 @@ export function websiteJsonLd() {
           availableLanguage: 'English',
         },
         sameAs: [
-          'https://instagram.com/amazora.au',
-          'https://facebook.com/amazora.au',
+          'https://www.instagram.com/amazora_official/',
+          'https://www.facebook.com/share/1DgpkQJzi8/',
+          'https://www.tiktok.com/@amazora_official',
         ],
       },
       {
