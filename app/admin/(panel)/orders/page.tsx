@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-// Access is enforced in proxy.ts (/admin requires a Clerk user with role "admin");
+// Access: admin username/password login (lib/admin-session.ts), checked in proxy.ts and app/admin/(panel)/layout.tsx;
 // every API route the dashboard calls checks the role again.
 export default async function AdminOrdersPage({ searchParams }: { searchParams: Promise<{ stage?: string }> }) {
   const { stage } = await searchParams

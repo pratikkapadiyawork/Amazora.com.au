@@ -6,8 +6,13 @@ export interface ListParams { stage: Stage; q: string; method: 'all' | 'standard
 
 async function readError(res: Response) {
   const body = await res.json().catch(() => null) as { error?: string } | null
-  if (res.status === 401) return 'Your session ended. Sign in again to continue.'
-  if (res.status === 403) return 'This account is not an admin.'
+  if (res.status === 401) {
+    // signed out (expired, or password changed): back to the login page, then return here
+    // full reload on purpose: drop all cached order data from the old session
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign(`/admin/login?next=${encodeURIComponent(window.location.pathname)}`)
+    return 'Your session ended. Sign in again to continue.'
+  }
   return body?.error ?? `Request failed (${res.status})`
 }
 
@@ -31,6 +36,13 @@ export async function runAction(action: OrderAction, ids: string[], extra: { tra
   })
   if (!res.ok) throw new Error(await readError(res))
   return res.json()
+}
+
+export async function signOut() {
+  await fetch('/api/admin/logout', { method: 'POST' }).catch(() => null)
+  // full reload on purpose: nothing from the signed-in session stays in memory
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign('/admin/login')
 }
 
 export async function reconcilePayments(): Promise<{ checked: number; nowPaid: string[]; errors: string[] }> {

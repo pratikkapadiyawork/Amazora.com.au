@@ -1,28 +1,28 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 import { NextResponse }                         from 'next/server'
+import { ADMIN_COOKIE, verifySessionToken }     from '@/lib/admin-session'
 
-const isAdmin    = createRouteMatcher(['/admin(.*)'])
-const isAdminApi = createRouteMatcher(['/api/admin(.*)'])
+const isAdmin      = createRouteMatcher(['/admin(.*)'])
+const isAdminApi   = createRouteMatcher(['/api/admin(.*)'])
+// The admin login page and its API must be reachable without a session
+const isAdminLogin = createRouteMatcher(['/admin/login', '/api/admin/login', '/api/admin/logout'])
 // /account itself shows a sign-in card when signed out; deeper account pages need a session
 const isAccount  = createRouteMatcher(['/account/(.*)'])
 
 export default clerkMiddleware(async (auth, req) => {
-  const { userId, sessionClaims } = await auth()
-  const role = (sessionClaims?.metadata as Record<string, string> | undefined)?.role
-
-  if (isAdmin(req)) {
-    if (!userId) {
-      return NextResponse.redirect(new URL('/sign-in?redirect=/admin', req.url))
-    }
-    if (role !== 'admin') {
-      return NextResponse.redirect(new URL('/', req.url))
+  // Admin area: its own username/password login (lib/admin-session.ts), separate from customer accounts
+  if ((isAdmin(req) || isAdminApi(req)) && !isAdminLogin(req)) {
+    const signedIn = verifySessionToken(req.cookies.get(ADMIN_COOKIE)?.value)
+    if (!signedIn) {
+      if (isAdminApi(req)) return NextResponse.json({ error: 'Sign in to continue' }, { status: 401 })
+      const login = new URL('/admin/login', req.url)
+      if (req.nextUrl.pathname !== '/admin') login.searchParams.set('next', req.nextUrl.pathname)
+      return NextResponse.redirect(login)
     }
   }
+  if (isAdmin(req) || isAdminApi(req)) return NextResponse.next()
 
-  // First line of defence for the admin API; every route also checks the role itself (lib/admin-auth.ts)
-  if (isAdminApi(req) && (!userId || role !== 'admin')) {
-    return NextResponse.json({ error: userId ? 'Admin access only' : 'Sign in to continue' }, { status: userId ? 403 : 401 })
-  }
+  const { userId } = await auth()
 
   if (isAccount(req) && !userId) {
     const redirect = encodeURIComponent(req.nextUrl.pathname)

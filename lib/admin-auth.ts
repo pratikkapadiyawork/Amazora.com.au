@@ -1,19 +1,18 @@
 import { NextResponse } from 'next/server'
-import { auth } from '@clerk/nextjs/server'
+import { cookies } from 'next/headers'
+import { ADMIN_COOKIE, verifySessionToken } from '@/lib/admin-session'
+
+/** True when this request carries a valid admin login cookie (see lib/admin-session.ts). */
+export async function isAdminRequest(): Promise<boolean> {
+  const jar = await cookies()
+  return verifySessionToken(jar.get(ADMIN_COOKIE)?.value)
+}
 
 /**
- * Guard for /api/admin/* routes. proxy.ts only protects the /admin pages, so every admin API
- * route must check the Clerk role itself (publicMetadata.role === 'admin', exposed to the
- * session token as `metadata`). Returns a response to send back, or null when allowed.
+ * Guard for /api/admin/* routes. proxy.ts checks first; every route checks again here.
+ * Returns a response to send back, or null when allowed.
  */
 export async function requireAdmin(): Promise<NextResponse | null> {
-  const { userId, sessionClaims } = await auth()
-  if (!userId) {
-    return NextResponse.json({ error: 'Sign in to continue' }, { status: 401 })
-  }
-  const role = (sessionClaims?.metadata as Record<string, string> | undefined)?.role
-  if (role !== 'admin') {
-    return NextResponse.json({ error: 'Admin access only' }, { status: 403 })
-  }
-  return null
+  if (await isAdminRequest()) return null
+  return NextResponse.json({ error: 'Sign in to continue' }, { status: 401 })
 }

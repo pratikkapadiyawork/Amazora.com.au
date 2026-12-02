@@ -5,14 +5,14 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { toast as sonner, type ExternalToast } from 'sonner'
 import {
   AlertTriangle, Bell, BellOff, CheckCircle2, ChevronLeft, ChevronRight, Download, FileText, MapPin,
-  Printer, RefreshCw, Search, Settings2, Truck, X,
+  LogOut, Printer, RefreshCw, Search, Settings2, Truck, X,
 } from 'lucide-react'
 import {
   CONFIRM_SLA_HOURS, SHIP_SLA_HOURS, STAGES, STAGE_META, formatAud,
   type AdminOrder, type OrderAction, type OrdersResponse, type Stage,
 } from '@/lib/orders/stages'
 import {
-  DEFAULT_SHIP_FROM, SHIP_FROM_KEY, downloadPdf, exportCsv, fetchOrders, reconcilePayments, runAction, saveShipFrom,
+  DEFAULT_SHIP_FROM, SHIP_FROM_KEY, downloadPdf, exportCsv, fetchOrders, reconcilePayments, runAction, saveShipFrom, signOut,
   type ListParams, type ShipFrom,
 } from './api'
 import { MethodBadge, StageBadge, StatsPanel, fullTime, relTime } from './parts'
@@ -262,6 +262,9 @@ export function OrdersDashboard({ initialStage = 'pending' }: { initialStage?: S
             </button>
             <button type="button" className="rounded-md p-2 text-white/80 hover:bg-white/10" aria-label="Return address on labels" onClick={() => setFromDialog({})}>
               <Settings2 size={17} />
+            </button>
+            <button type="button" className="ml-1 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] font-semibold text-white/80 hover:bg-white/10 hover:text-white" onClick={() => signOut()}>
+              <LogOut size={15} aria-hidden /><span className="hidden sm:inline">Sign out</span>
             </button>
           </div>
         </div>
