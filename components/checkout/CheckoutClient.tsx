@@ -15,6 +15,7 @@ import { cartLinesForQuote, fetchCheckoutQuote } from '@/lib/checkout-quote-clie
 import { SmartImage }          from '@/components/shared/SmartImage'
 import { PriceDisplay }        from '@/components/shared/PriceDisplay'
 import { StripePaymentForm }   from '@/components/checkout/StripePaymentForm'
+import { ExpressCheckout }     from '@/components/checkout/ExpressCheckout'
 import { toast }               from 'sonner'
 
 const STEPS = ['Cart', 'Delivery', 'Payment'] as const
@@ -211,6 +212,8 @@ export function CheckoutClient() {
             {/* STEP: Cart */}
             {step === 'Cart' && (
               <div className="bg-white rounded-2xl p-6 shadow-sm space-y-4">
+                {/* Apple Pay (only shown on devices that support it) */}
+                <ExpressCheckout items={items} quote={quote} couponCode={coupon?.code} />
                 <h2 className="text-lg font-bold text-brand-navy flex items-center gap-2">
                   <ShoppingBag size={18} /> Cart ({itemCount()} items)
                 </h2>
