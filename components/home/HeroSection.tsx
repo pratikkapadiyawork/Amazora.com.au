@@ -75,7 +75,7 @@ export function HeroSection() {
                 href="/shop"
                 className="relative overflow-hidden inline-flex items-center h-14 px-9 rounded-full bg-[linear-gradient(135deg,#FBE7A1,#E2B857_40%,#B8862B)] text-[#0B0A09] font-bold text-[15px] shadow-[0_10px_40px_rgba(226,184,87,0.4)] hover:shadow-[0_14px_60px_rgba(226,184,87,0.65)] transition-shadow bf-shine"
               >
-                Shop the collection
+                Explore all products
               </Link>
             </Magnetic>
             <Magnetic strength={0.25}>

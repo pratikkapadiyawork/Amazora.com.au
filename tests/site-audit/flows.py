@@ -29,8 +29,8 @@ with sync_playwright() as p:
     cart_count = lambda: pg.evaluate("JSON.parse(localStorage.getItem('amazora-cart-v2')||'{}')?.state?.items?.reduce((n,i)=>n+i.qty,0) ?? 0")
 
     def hero_shop():
-        home(); pg.get_by_role('link', name='Shop the collection').click(); pg.wait_for_url(re.compile(r'/shop$'))
-    check('Hero: "Shop the collection" opens /shop', hero_shop)
+        home(); pg.get_by_role('link', name='Explore all products').click(); pg.wait_for_url(re.compile(r'/shop$'))
+    check('Hero: "Explore all products" opens /shop', hero_shop)
 
     def hero_showroom():
         home(); pg.get_by_role('link', name='Enter the showroom').click(); pg.wait_for_timeout(2500)
@@ -177,6 +177,23 @@ with sync_playwright() as p:
         expect(pg.get_by_role('dialog', name='Shopping cart')).to_have_count(0)
         assert pg.evaluate('location.pathname') == '/', 'Back left the page'
     check('Mobile: Back button closes the cart and stays on the page', mobile_back_closes_cart)
+
+    def mobile_showroom_one_per_swipe():
+        pg.goto(BASE + '/', wait_until='load'); pg.wait_for_timeout(1200)
+        pg.locator('#showroom').scroll_into_view_if_needed(); pg.wait_for_timeout(800)
+        name = pg.locator('#showroom a.font-display')
+        box = pg.locator('#showroom canvas').first.bounding_box(); y = box['y'] + box['height'] / 2
+        before = name.inner_text()
+        cdp = pg.context.new_cdp_session(pg)
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': 300, 'y': y}]})
+        for k in range(1, 6):   # one long, fast swipe across most of the screen
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': 300 - 42 * k, 'y': y}]})
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        pg.wait_for_timeout(1000)
+        assert name.inner_text() != before, 'swipe did not move'
+        pg.get_by_role('button', name='Previous piece').click(); pg.wait_for_timeout(900)
+        assert name.inner_text() == before, 'a long swipe moved more than one product'
+    check('Mobile: a long showroom swipe moves exactly one product', mobile_showroom_one_per_swipe)
 
     def mobile_photo_zoom():
         pg.goto(BASE + '/shop/chess-black-and-white', wait_until='load'); pg.wait_for_timeout(1200)

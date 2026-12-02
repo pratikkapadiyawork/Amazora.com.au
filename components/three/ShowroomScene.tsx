@@ -140,6 +140,9 @@ export default function ShowroomScene({
     // ── Spin physics ─────────────────────────────────────────────
     let angle = 0, target = 0, velocity = 0
     let dragging = false, lastX = 0, moved = 0, lastFocus = -1, idle = 0
+    // each swipe moves at most one product: the ring follows the finger, limited to one step from where it started
+    let dragStart = 0
+    const snap = (ang: number) => Math.round(ang / step) * step
     const canvas = renderer.domElement
     const ray = new THREE.Raycaster()
     const ndc = new THREE.Vector2()
@@ -148,6 +151,7 @@ export default function ShowroomScene({
 
     const onDown = (e: PointerEvent) => {
       dragging = true; lastX = e.clientX; moved = 0; velocity = 0
+      dragStart = snap(target)
       canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'
     }
     const onMoveP = (e: PointerEvent) => {
@@ -155,7 +159,8 @@ export default function ShowroomScene({
       const dx = e.clientX - lastX
       lastX = e.clientX; moved += Math.abs(dx)
       const d = (dx / (el.clientWidth || 1)) * 3.2
-      target += d; velocity = d
+      target = Math.max(dragStart - step * 0.95, Math.min(dragStart + step * 0.95, target + d))
+      velocity = d
     }
     const onUp = (e: PointerEvent) => {
       if (!dragging) return
@@ -177,14 +182,17 @@ export default function ShowroomScene({
         }
         return
       }
-      target += velocity * 8
-      target = Math.round(target / step) * step
+      // one product per swipe: past ~15% of a step, or a quick flick, moves one product that way
+      const dragged = target - dragStart
+      const flick = Math.abs(velocity) > 0.02 ? Math.sign(velocity) : 0
+      const dir = Math.abs(dragged) > step * 0.15 ? Math.sign(dragged) : flick
+      target = dragStart + dir * step
     }
     // the browser took the gesture (vertical page scroll): end the drag without treating it as a tap
     const onCancel = () => {
       if (!dragging) return
       dragging = false; canvas.style.cursor = 'grab'; idle = 0
-      target = Math.round(target / step) * step
+      target = dragStart
     }
     canvas.addEventListener('pointerdown', onDown)
     window.addEventListener('pointermove', onMoveP, { passive: true })
