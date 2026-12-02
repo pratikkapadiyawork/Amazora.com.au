@@ -2,6 +2,7 @@ import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 import { NextResponse }                         from 'next/server'
 
 const isAdmin    = createRouteMatcher(['/admin(.*)'])
+const isAdminApi = createRouteMatcher(['/api/admin(.*)'])
 // /account itself shows a sign-in card when signed out; deeper account pages need a session
 const isAccount  = createRouteMatcher(['/account/(.*)'])
 
@@ -16,6 +17,11 @@ export default clerkMiddleware(async (auth, req) => {
     if (role !== 'admin') {
       return NextResponse.redirect(new URL('/', req.url))
     }
+  }
+
+  // First line of defence for the admin API; every route also checks the role itself (lib/admin-auth.ts)
+  if (isAdminApi(req) && (!userId || role !== 'admin')) {
+    return NextResponse.json({ error: userId ? 'Admin access only' : 'Sign in to continue' }, { status: userId ? 403 : 401 })
   }
 
   if (isAccount(req) && !userId) {

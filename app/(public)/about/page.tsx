@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { ogFor } from '@/lib/seo'
 import { StaticPage } from '@/components/layout/StaticPage'
 import { SITE } from '@/lib/constants'
 
@@ -6,10 +7,11 @@ export const metadata: Metadata = {
   title: 'Our Story',
   description: `${SITE.name} — Australia's premium gift marketplace. Curated marble chess sets, leather, humidors and iconic Australian gifts.`,
   alternates: { canonical: `${SITE.url}/about` },
-  openGraph: {
+  openGraph: ogFor({
     title: 'Our Story | Amazora Australia',
     description: 'Premium gifts curated for discerning Australians.',
-  },
+    url: 'https://amazora.com.au/about',
+  }),
 }
 
 export default function AboutPage() {

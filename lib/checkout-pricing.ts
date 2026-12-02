@@ -54,8 +54,14 @@ export async function priceCartFromDatabase(
   /** customer email when known; first-order coupons are refused if it already has a paid order */
   email?: string | null,
 ): Promise<{ ok: true; order: PricedOrder } | { ok: false; error: string }> {
-  if (!items?.length) {
+  if (!Array.isArray(items) || !items.length) {
     return { ok: false, error: 'Cart is empty' }
+  }
+  if (items.length > 50) {
+    return { ok: false, error: 'Your cart has too many lines. Please split it into smaller orders.' }
+  }
+  if (items.some(i => !i || typeof i.productId !== 'string')) {
+    return { ok: false, error: 'Your cart could not be read. Refresh the page and try again.' }
   }
 
   const productIds = [...new Set(items.map(i => i.productId))]
@@ -73,9 +79,13 @@ export async function priceCartFromDatabase(
       return { ok: false, error: 'A product in your cart is no longer available.' }
     }
 
-    const qty = Math.max(1, Math.min(Math.floor(item.qty), 99))
+    const rawQty = Math.floor(Number(item.qty))
+    const qty = Number.isFinite(rawQty) ? Math.max(1, Math.min(rawQty, 99)) : 1
     const stock = availableStock(product, product.variants, item.variant)
-    if (stock < qty) {
+    const alreadyInCart = lines
+      .filter(l => l.productId === product.id && (l.variant ?? '') === (item.variant ?? ''))
+      .reduce((n, l) => n + l.qty, 0)
+    if (stock < qty + alreadyInCart) {
       return { ok: false, error: `${product.name} only has ${stock} in stock.` }
     }
 

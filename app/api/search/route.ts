@@ -14,14 +14,16 @@ function rankScore(name: string, q: string, viewCount: number, featured: boolean
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
-  const q     = searchParams.get('q')?.trim() ?? ''
-  const limit = Math.min(parseInt(searchParams.get('limit') ?? '8', 10), 20)
+  const q     = (searchParams.get('q')?.trim() ?? '').slice(0, 100)
+  // ?limit=abc or a negative number used to reach the database as NaN and return a 500
+  const asked = parseInt(searchParams.get('limit') ?? '8', 10)
+  const limit = Number.isFinite(asked) ? Math.max(1, Math.min(asked, 20)) : 8
 
   if (!q) {
     return NextResponse.json({ products: [], total: 0 })
   }
 
-  const tokens = q.toLowerCase().split(/\s+/).filter(Boolean)
+  const tokens = q.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8)
 
   const where = {
     isActive: true,

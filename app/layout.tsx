@@ -51,10 +51,11 @@ export const metadata: Metadata = {
   creator: 'Amazora Pty Ltd',
   publisher: 'Amazora Pty Ltd',
   formatDetection: { email: false, address: false, telephone: false },
+  // No og:url / canonical here: inherited by every page they made each shared link (and Google)
+  // point at the homepage. Pages set their own canonical where it matters.
   openGraph: {
     type:     'website',
     locale:   'en_AU',
-    url:      'https://amazora.com.au',
     siteName: 'Amazora',
     title:    'Amazora — Premium Gifts Australia',
     description: 'Premium gifts for every occasion: Ned Kelly figurines, marble chess sets, tankards and collector models. Free AU delivery over A$99.',
@@ -81,10 +82,6 @@ export const metadata: Metadata = {
       'max-snippet':        -1,
       'max-video-preview': -1,
     },
-  },
-  alternates: {
-    canonical: 'https://amazora.com.au',
-    languages: { 'en-AU': 'https://amazora.com.au' },
   },
   manifest: '/manifest.json',
   icons: {

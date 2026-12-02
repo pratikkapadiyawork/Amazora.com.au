@@ -1,4 +1,5 @@
 import type { Metadata }    from 'next'
+import { ogFor } from '@/lib/seo'
 import { notFound }         from 'next/navigation'
 import Link                 from 'next/link'
 import { prisma }           from '@/lib/db'
@@ -24,9 +25,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params
   const cat = await prisma.category.findUnique({ where: { slug } }).catch(() => null)
   if (!cat) return { title: 'Category Not Found | Amazora' }
+  const description = cat.description ?? `Browse our ${cat.name} collection. Free delivery over A$99.`
   return {
     title:       `${cat.name} | Amazora`,
-    description: cat.description ?? `Browse our ${cat.name} collection. Free delivery over A$99.`,
+    description,
+    alternates:  { canonical: `https://amazora.com.au/category/${slug}` },
+    openGraph:   ogFor({ title: `${cat.name} | Amazora Australia`, description, url: `https://amazora.com.au/category/${slug}` }),
   }
 }
 

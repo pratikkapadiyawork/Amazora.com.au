@@ -14,10 +14,12 @@ export const metadata: Metadata = {
 
 interface PageProps {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ paid?: string; redirect_status?: string }>
 }
 
-export default async function OrderPage({ params }: PageProps) {
+export default async function OrderPage({ params, searchParams }: PageProps) {
   const { id } = await params
+  const sp = await searchParams
 
   if (id === 'pending') {
     return (
@@ -53,6 +55,12 @@ export default async function OrderPage({ params }: PageProps) {
 
   const addr = order.shippingAddr as Record<string, string>
 
+  // The webhook can land a few seconds after Stripe sends the shopper here, so a successful
+  // redirect (?paid=1 without redirect_status=failed) also counts as confirmed.
+  const failed    = sp.redirect_status === 'failed' || (order.status === 'CANCELLED' && !order.paidAt)
+  const confirmed = !failed && (!!order.paidAt || sp.paid === '1')
+  const heading   = failed ? 'Payment didn\u2019t go through' : confirmed ? 'Order Confirmed!' : 'Payment processing'
+
   return (
     <div className="min-h-screen bg-brand-cream py-12 px-4">
       <Suspense fallback={null}>
@@ -61,15 +69,19 @@ export default async function OrderPage({ params }: PageProps) {
       <div className="max-w-2xl mx-auto">
         {/* Success header */}
         <div className="text-center mb-10">
-          <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <CheckCircle size={32} className="text-green-600" />
-          </div>
-          <h1 className="text-2xl font-bold text-brand-navy mb-1">Order Confirmed!</h1>
+          {!failed && (
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <CheckCircle size={32} className="text-green-600" />
+            </div>
+          )}
+          <h1 className="text-2xl font-bold text-brand-navy mb-1">{heading}</h1>
           <p className="text-brand-muted">
-            Order <span className="font-semibold text-brand-navy">{order.orderNumber}</span> has been placed.
+            Order <span className="font-semibold text-brand-navy">{order.orderNumber}</span> {failed ? 'was not completed.' : 'has been placed.'}
           </p>
           <p className="text-sm text-brand-muted mt-1">
-            A confirmation email will be sent to {order.email}
+            {failed
+              ? 'No money was taken. Your cart is still saved, so you can try again with another card.'
+              : confirmed ? `A confirmation email will be sent to ${order.email}` : `We'll email ${order.email} as soon as your payment clears.`}
           </p>
         </div>
 

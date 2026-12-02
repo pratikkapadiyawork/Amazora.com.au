@@ -20,23 +20,36 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: `Webhook error: ${msg}` }, { status: 400 })
   }
 
+  // Stripe can deliver events more than once and out of order, so each update only applies to an
+  // order that is still waiting for payment. Without this, a redelivered "succeeded" event would pull a
+  // shipped order back to processing, and a late "failed" event could cancel an order that was paid.
   if (event.type === 'payment_intent.succeeded') {
     const pi = event.data.object as Stripe.PaymentIntent
     const orderId = pi.metadata?.orderId
 
     if (orderId) {
       try {
-        await prisma.order.update({
-          where: { id: orderId },
-          data:  {
-            status:          'PROCESSING',
-            stripePaymentId: pi.id,
-            paymentMethod:   'stripe',
-            paidAt:          new Date(),
-          },
-        })
+        const order = await prisma.order.findUnique({ where: { id: orderId }, select: { total: true, stripePaymentId: true } })
+        if (order && order.stripePaymentId && order.stripePaymentId !== pi.id) {
+          console.error(`Webhook: PaymentIntent ${pi.id} does not match order ${orderId} (${order.stripePaymentId}); ignored`)
+        } else if (order && Math.round(Number(order.total) * 100) !== pi.amount_received) {
+          console.error(`Webhook: amount mismatch for order ${orderId}: expected ${Number(order.total) * 100}, received ${pi.amount_received}`)
+        }
+        if (order && (!order.stripePaymentId || order.stripePaymentId === pi.id)) {
+          await prisma.order.updateMany({
+            where: { id: orderId, paidAt: null, status: { in: ['PENDING', 'CANCELLED'] } },
+            data:  {
+              status:          'PROCESSING',
+              stripePaymentId: pi.id,
+              paymentMethod:   'stripe',
+              paidAt:          new Date(),
+            },
+          })
+        }
       } catch (e) {
         console.error('Failed to update order from webhook:', e)
+        // 500 makes Stripe retry later instead of dropping a paid order
+        return NextResponse.json({ error: 'Order update failed' }, { status: 500 })
       }
     }
   }
@@ -45,8 +58,8 @@ export async function POST(req: Request) {
     const pi = event.data.object as Stripe.PaymentIntent
     const orderId = pi.metadata?.orderId
     if (orderId) {
-      await prisma.order.update({
-        where: { id: orderId },
+      await prisma.order.updateMany({
+        where: { id: orderId, status: 'PENDING', paidAt: null },
         data:  { status: 'CANCELLED' },
       }).catch(() => null)
     }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { ogFor } from '@/lib/seo'
 import Link from 'next/link'
 
 const POSTS: Record<string, { title: string; meta: string; body: string; related: string[] }> = {
@@ -142,7 +143,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const post = POSTS[slug]
   if (!post) return { title: 'Blog | Amazora' }
-  return { title: post.title, description: post.meta }
+  return {
+    title: post.title,
+    description: post.meta,
+    alternates: { canonical: `https://amazora.com.au/blog/${slug}` },
+    openGraph: ogFor({ title: post.title, description: post.meta, url: `https://amazora.com.au/blog/${slug}` }),
+  }
 }
 
 export default async function BlogPost({ params }: { params: Promise<{ slug: string }> }) {

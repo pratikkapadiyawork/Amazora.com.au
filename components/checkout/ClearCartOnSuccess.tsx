@@ -9,7 +9,8 @@ export function ClearCartOnSuccess() {
   const clearCart = useCartStore(s => s.clearCart)
 
   useEffect(() => {
-    if (params.get('paid') === '1') clearCart()
+    // Stripe adds redirect_status=failed when a redirect payment (e.g. 3-D Secure) fails: keep the cart then
+    if (params.get('paid') === '1' && params.get('redirect_status') !== 'failed') clearCart()
   }, [params, clearCart])
 
   return null

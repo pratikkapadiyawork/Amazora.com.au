@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { ogFor } from '@/lib/seo'
 import Link from 'next/link'
 import { SITE } from '@/lib/constants'
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   title: 'Gift Guides',
   description: 'Expert Australian gift guides — for him, for her, for home, milestones and more.',
   alternates: { canonical: `${SITE.url}/blog` },
-  openGraph: { title: 'Gift Guides | Amazora', description: 'Curated gift ideas for every occasion.' },
+  openGraph: ogFor({ title: 'Gift Guides | Amazora', description: 'Curated gift ideas for every occasion.', url: 'https://amazora.com.au/blog' }),
 }
 
 export default function BlogIndexPage() {

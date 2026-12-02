@@ -770,3 +770,21 @@ input:not([type=checkbox]):not([type=radio]), select, textarea {
   .amz-overlay { background-color: rgba(5, 4, 3, 0.82) !important; }
 }
 .amz-card { background: linear-gradient(160deg, #1A1713, #110F0D); border: 1px solid rgba(217, 169, 63, 0.2); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); }
+
+/* ── ADMIN (/admin/orders) ──────────────────────────────────────────────────
+   The storefront rules above repaint light surfaces and form fields as dark glass.
+   The admin dashboard is a light working surface, so it opts out inside .amz-admin. */
+.amz-admin input:not([type=checkbox]):not([type=radio]),
+.amz-admin select,
+.amz-admin textarea { background-color: #fff; color: #1F1F22; }
+.amz-admin input::placeholder,
+.amz-admin textarea::placeholder { color: #9A9BA1; }
+.amz-admin input[type=search],
+.amz-admin select,
+.amz-admin textarea,
+.amz-admin input[type=text] { font-size: 14px !important; }
+@media (pointer: coarse) {
+  /* keep 16px on touch screens so iOS doesn't zoom into fields */
+  .amz-admin input[type=search], .amz-admin select, .amz-admin textarea, .amz-admin input[type=text] { font-size: 16px !important; }
+}
+.amz-admin ::selection { background: #E9C46A; color: #000; }

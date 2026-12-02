@@ -93,6 +93,10 @@ model Order {
   trackingNumber  String?
   trackingUrl     String?
   paidAt          DateTime?
+  /// Seller accepted the order in /admin/orders (Pending → Ready to ship)
+  confirmedAt     DateTime?
+  /// First time a shipping label was downloaded for this order
+  labelPrintedAt  DateTime?
   shippedAt       DateTime?
   deliveredAt     DateTime?
   createdAt       DateTime    @default(now())

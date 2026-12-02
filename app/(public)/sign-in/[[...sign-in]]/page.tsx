@@ -20,10 +20,10 @@ export default function SignInPage() {
           variables: {
             colorPrimary:       '#D9A93F',
             colorBackground:    '#141210',
-            colorText:          '#F4ECDC',
-            colorTextSecondary: '#A99F8C',
-            colorInputBackground: '#1C1916',
-            colorInputText:     '#F4ECDC',
+            colorForeground:          '#F4ECDC',
+            colorMutedForeground: '#A99F8C',
+            colorInput: '#1C1916',
+            colorInputForeground:     '#F4ECDC',
             borderRadius:       '12px',
           },
           elements: {

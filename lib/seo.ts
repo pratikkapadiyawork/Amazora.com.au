@@ -154,3 +154,26 @@ export function productJsonLd(product: {
     },
   }
 }
+
+/**
+ * Link previews (WhatsApp, iMessage, Facebook, Slack, X).
+ * In Next.js a page that sets `openGraph` REPLACES the layout's openGraph entirely, so a page that only
+ * set a title lost the Amazora logo image. Build every page's openGraph with ogFor() so the image,
+ * site name and type always come along.
+ */
+export const OG_IMAGE = {
+  url:    '/og-default.jpg',
+  width:  1200,
+  height: 630,
+  alt:    'Amazora — premium gifts, Australia',
+} as const
+
+export function ogFor(og: { title?: string; description?: string; url?: string; images?: { url: string; width?: number; height?: number; alt?: string }[] }) {
+  return {
+    type:     'website' as const,
+    siteName: SITE_NAME,
+    locale:   'en_AU',
+    images:   [OG_IMAGE],
+    ...og,
+  }
+}

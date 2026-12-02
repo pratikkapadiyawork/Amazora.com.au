@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { ogFor } from '@/lib/seo'
 import type { Metadata } from 'next'
 import { prisma } from '@/lib/db'
 import { ProductCatalog } from '@/components/catalog/ProductCatalog'
@@ -22,11 +23,11 @@ export const metadata: Metadata = {
     'premium shop australia',
   ],
   alternates: { canonical: 'https://amazora.com.au/products' },
-  openGraph: {
+  openGraph: ogFor({
     title:       'Shop All Products | Amazora Australia',
     description: 'Category-wise premium gifts — chess, leather, cigars, Australian icons.',
     url:         'https://amazora.com.au/products',
-  },
+  }),
 }
 
 interface PageProps {

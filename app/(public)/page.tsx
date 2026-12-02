@@ -24,6 +24,8 @@ export const metadata: Metadata = {
   keywords:    DEFAULT_KEYWORDS,
   alternates:  { canonical: 'https://amazora.com.au' },
   openGraph: {
+    type:        'website',
+    siteName:    'Amazora',
     title:       'Amazora — Premium Gifts Australia | amazora.com.au',
     description: 'Australia\'s premium gift marketplace. Search Amazora for curated luxury gifts with free delivery over A$99.',
     url:         'https://amazora.com.au',

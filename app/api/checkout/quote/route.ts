@@ -3,7 +3,8 @@ import { priceCartFromDatabase } from '@/lib/checkout-pricing'
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json()
+    const body = await req.json().catch(() => null)
+    if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
     const { items, shipping, coupon } = body as {
       items: { productId: string; qty: number; variant?: string }[]
       shipping: string

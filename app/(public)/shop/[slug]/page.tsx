@@ -45,12 +45,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: product.seoDesc  ?? product.shortDesc ?? `Shop ${product.name} at Amazora Australia. Premium quality, fast delivery.`,
     keywords,
     alternates:  { canonical: `${SITE_URL}/shop/${slug}` },
+    // og:image is the branded card from ./opengraph-image.tsx (product photo + Amazora logo)
     openGraph: {
+      type:   'website',
+      siteName: 'Amazora',
       title:  `${product.name} | Amazora Australia`,
       description: product.seoDesc ?? product.shortDesc ?? undefined,
       url: `${SITE_URL}/shop/${slug}`,
       locale: 'en_AU',
-      images: product.images[0] ? [{ url: product.images[0], alt: product.name }] : [],
+    },
+    twitter: {
+      card:  'summary_large_image',
+      title: `${product.name} | Amazora Australia`,
+      description: product.seoDesc ?? product.shortDesc ?? undefined,
     },
   }
 }

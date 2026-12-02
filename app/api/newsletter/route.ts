@@ -2,15 +2,19 @@ import { prisma }         from '@/lib/db'
 import { resend }         from '@/lib/resend'
 import { NextRequest, NextResponse } from 'next/server'
 import { z }              from 'zod'
+import { clientIp, rateLimited } from '@/lib/rate-limit'
 
 const schema = z.object({
-  email: z.string().email(),
-  name:  z.string().optional(),
+  email: z.string().trim().toLowerCase().email().max(254),
+  name:  z.string().trim().max(100).optional(),
 })
 
 export async function POST(req: NextRequest) {
   try {
-    const body   = await req.json()
+    if (rateLimited(`newsletter:${clientIp(req)}`, 5, 10 * 60_000)) {
+      return NextResponse.json({ error: 'Too many attempts. Please try again later.' }, { status: 429 })
+    }
+    const body   = await req.json().catch(() => null)
     const parsed = schema.safeParse(body)
 
     if (!parsed.success) {
@@ -19,11 +23,15 @@ export async function POST(req: NextRequest) {
 
     const { email, name } = parsed.data
 
+    const existing = await prisma.subscriber.findUnique({ where: { email }, select: { isActive: true } })
     await prisma.subscriber.upsert({
       where:  { email },
       update: { isActive: true },
       create: { email, name, source: 'website' },
     })
+
+    // Already subscribed: don't send another welcome email (stops the form being used to spam an inbox)
+    if (existing?.isActive) return NextResponse.json({ success: true })
 
     // Send welcome email — wrapped so a Resend failure doesn't break subscription
     try {

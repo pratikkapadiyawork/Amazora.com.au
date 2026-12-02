@@ -4,11 +4,17 @@ import { priceCartFromDatabase } from '@/lib/checkout-pricing'
 import { FIRST_ORDER_MESSAGE, hasPaidOrder, isFirstOrderCoupon } from '@/lib/coupons'
 
 export async function POST(req: NextRequest) {
-  const { code, items, shipping, email } = await req.json()
-
-  if (!code) {
+  const body = await req.json().catch(() => null)
+  if (!body || typeof body !== 'object') {
+    return NextResponse.json({ valid: false, message: 'Invalid request' }, { status: 400 })
+  }
+  const { code, items, shipping, email } = body as Record<string, unknown> as {
+    code?: unknown; items?: { productId: string; qty: number; variant?: string }[]; shipping?: string; email?: unknown
+  }
+  if (typeof code !== 'string' || code.length > 40) {
     return NextResponse.json({ valid: false, message: 'No coupon code provided' })
   }
+
 
   const priced = await priceCartFromDatabase(
     items ?? [],
@@ -21,7 +27,7 @@ export async function POST(req: NextRequest) {
   const subtotal = priced.order.subtotal
 
   const coupon = await prisma.coupon.findUnique({
-    where: { code: String(code).toUpperCase() },
+    where: { code: code.trim().toUpperCase() },
   })
 
   if (!coupon || !coupon.isActive) {
@@ -36,7 +42,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ valid: false, message: 'This coupon has reached its usage limit' })
   }
 
-  if (isFirstOrderCoupon(coupon.code) && typeof email === 'string' && email.trim() && await hasPaidOrder(email)) {
+  if (isFirstOrderCoupon(coupon.code) && typeof email === 'string' && email.trim() && await hasPaidOrder(email as string)) {
     return NextResponse.json({ valid: false, message: FIRST_ORDER_MESSAGE })
   }
 

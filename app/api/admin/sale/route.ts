@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { z }     from 'zod'
-import { auth }  from '@clerk/nextjs/server'
+import { requireAdmin } from '@/lib/admin-auth'
 
 const PatchSchema = z.object({
   id:          z.string(),
@@ -12,10 +12,9 @@ const PatchSchema = z.object({
 })
 
 export async function PATCH(req: NextRequest) {
-  const { userId } = await auth()
-  if (!userId) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  // was signed-in-only: any customer account could change prices
+  const denied = await requireAdmin()
+  if (denied) return denied
 
   const body = await req.json().catch(() => null)
   const parsed = PatchSchema.safeParse(body)
