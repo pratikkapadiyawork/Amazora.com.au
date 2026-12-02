@@ -53,16 +53,14 @@ export const useCartStore = create<CartState>()(
           const exists = state.items.find(i => i.id === id)
           if (exists) {
             const newQty = Math.min(exists.qty + qty, item.maxStock ?? 99)
-            return {
-              items:  state.items.map(i => i.id === id ? { ...i, qty: newQty } : i),
-              isOpen: true,
-            }
+            return { items: state.items.map(i => i.id === id ? { ...i, qty: newQty } : i) }
           }
-          // no toast: the cart drawer opens and shows the item (a toast covered the drawer header on phones)
-          return {
-            items:  [...state.items, { ...item, id, qty }],
-            isOpen: true,
-          }
+          return { items: [...state.items, { ...item, id, qty }] }
+        })
+        // stay on the page (owner's request): confirm with a toast that can open the cart
+        toast.success('Added to cart', {
+          description: item.name,
+          action: { label: 'View cart', onClick: () => set({ isOpen: true }) },
         })
       },
 

@@ -25,12 +25,17 @@ export function Providers({ children }: { children: React.ReactNode }) {
         position="top-right"
         toastOptions={{
           style: {
-            background: 'rgba(20,18,16,0.96)',
-            backdropFilter: 'blur(20px)',
+            // fully solid: phones have no backdrop blur, so any transparency shows the page through
+            background: '#16130F',
+            boxShadow: '0 12px 40px rgba(0,0,0,0.55)',
             border: '1px solid rgba(217,169,63,0.3)',
             color: '#F4ECDC',
             borderRadius: '14px',
             fontFamily: 'var(--font-jakarta)',
+          },
+          classNames: {
+            description: '!text-[#C9BEA8]',
+            actionButton: '!bg-[#D9A93F] !text-[#0B0A09] !font-semibold',
           },
         }}
       />

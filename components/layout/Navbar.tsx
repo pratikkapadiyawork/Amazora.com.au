@@ -1,5 +1,6 @@
 ﻿'use client'
 
+import { useHydrated } from '@/hooks/useHydrated'
 import {
   motion,
   AnimatePresence,
@@ -22,8 +23,9 @@ export function Navbar() {
   const [prevY,    setPrevY]    = useState(0)
   const [hidden,   setHidden]   = useState(false)
 
-  const itemCount     = useCartStore(s => s.itemCount())
-  const wishlistCount = useWishlistStore(s => s.count())
+  const hydrated      = useHydrated()
+  const itemCount     = useCartStore(s => s.itemCount()) * (hydrated ? 1 : 0)
+  const wishlistCount = useWishlistStore(s => s.count()) * (hydrated ? 1 : 0)
   const openCart      = useCartStore(s => s.openCart)
   const openSearch    = useUIStore(s => s.openSearch)
 

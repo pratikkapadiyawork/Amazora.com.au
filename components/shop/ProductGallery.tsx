@@ -1,8 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import dynamic from 'next/dynamic'
+import { ChevronLeft, ChevronRight, ZoomIn } from 'lucide-react'
 import { SmartImage } from '@/components/shared/SmartImage'
+
+// loaded only when a shopper opens a photo
+const PhotoViewer = dynamic(() => import('./PhotoViewer').then(m => m.PhotoViewer), { ssr: false })
 
 interface Props {
   images: string[]
@@ -19,6 +23,7 @@ export function ProductGallery({ images, name, badge }: Props) {
   const strip  = useRef<HTMLDivElement>(null)
   const thumbs = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
+  const [viewer, setViewer] = useState<number | null>(null)
   const count = images.length
 
   const go = useCallback((i: number) => {
@@ -72,9 +77,10 @@ export function ProductGallery({ images, name, badge }: Props) {
           {(count ? images : ['']).map((src, i) => (
             <div
               key={i}
-              className="relative h-full w-full flex-none snap-center snap-always"
+              className="relative h-full w-full flex-none snap-center snap-always cursor-zoom-in"
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${count || 1}`}
+              onClick={() => count && setViewer(i)}
             >
               <SmartImage
                 src={src}
@@ -90,6 +96,17 @@ export function ProductGallery({ images, name, badge }: Props) {
         </div>
 
         {badge}
+
+        {count > 0 && (
+          <button
+            type="button"
+            onClick={() => setViewer(active)}
+            aria-label="Zoom photo"
+            className="absolute right-3 top-3 w-10 h-10 flex items-center justify-center rounded-full bg-black/55 text-[#F3D27A] border border-[#F3D27A]/30 hover:bg-black/75 transition"
+          >
+            <ZoomIn size={18} />
+          </button>
+        )}
 
         {count > 1 && (
           <>
@@ -150,6 +167,10 @@ export function ProductGallery({ images, name, badge }: Props) {
             </button>
           ))}
         </div>
+      )}
+
+      {viewer !== null && (
+        <PhotoViewer images={images} name={name} start={viewer} onClose={() => setViewer(null)} />
       )}
     </div>
   )

@@ -49,8 +49,12 @@ with sync_playwright() as p:
 
     def showroom_add():
         pg.locator('#showroom').get_by_role('button', name='Add to bag').click(); pg.wait_for_timeout(800)
+        # adding stays on the page: a toast confirms, its "View cart" opens the drawer
+        expect(pg.get_by_role('dialog', name='Shopping cart')).to_have_count(0)
+        expect(pg.get_by_text('Added to cart').first).to_be_visible()
+        pg.get_by_role('button', name='View cart').first.click(); pg.wait_for_timeout(800)
         expect(pg.get_by_role('dialog', name='Shopping cart')).to_be_visible()
-    check('Showroom: "Add to bag" adds and opens the cart', showroom_add)
+    check('Showroom: "Add to bag" adds without opening the cart; "View cart" opens it', showroom_add)
 
     def cart_controls():
         d = pg.get_by_role('dialog', name='Shopping cart')
@@ -166,6 +170,29 @@ with sync_playwright() as p:
         nav.get_by_role('button', name=re.compile('Cart', re.I)).click(); pg.wait_for_timeout(600)
         expect(pg.get_by_role('dialog', name='Shopping cart')).to_be_visible()
     check('Mobile: bottom nav search + cart buttons', mobile_nav)
+
+    def mobile_back_closes_cart():
+        # continues from mobile_nav: cart is open on the homepage
+        pg.go_back(); pg.wait_for_timeout(900)
+        expect(pg.get_by_role('dialog', name='Shopping cart')).to_have_count(0)
+        assert pg.evaluate('location.pathname') == '/', 'Back left the page'
+    check('Mobile: Back button closes the cart and stays on the page', mobile_back_closes_cart)
+
+    def mobile_photo_zoom():
+        pg.goto(BASE + '/shop/chess-black-and-white', wait_until='load'); pg.wait_for_timeout(1200)
+        pg.get_by_role('button', name='Zoom photo').click(); pg.wait_for_timeout(800)
+        dlg = pg.get_by_role('dialog', name=re.compile('photos'))
+        expect(dlg).to_be_visible()
+        img = dlg.locator('img').first
+        box = img.bounding_box()
+        for _ in range(2):   # double-tap
+            pg.touchscreen.tap(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2); pg.wait_for_timeout(120)
+        pg.wait_for_timeout(500)
+        assert 'scale(2.5)' in img.get_attribute('style'), 'double-tap did not zoom'
+        pg.go_back(); pg.wait_for_timeout(800)
+        expect(dlg).to_have_count(0)
+        assert pg.evaluate('location.pathname') == '/shop/chess-black-and-white', 'Back left the product'
+    check('Mobile: product photo opens zoom viewer, double-tap zooms, Back closes it', mobile_photo_zoom)
 
     def home_scrolls_top():
         pg.goto(BASE + '/', wait_until='load'); pg.wait_for_timeout(1200)

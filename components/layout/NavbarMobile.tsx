@@ -1,5 +1,6 @@
 ﻿'use client'
 
+import { useHydrated } from '@/hooks/useHydrated'
 import { homeLinkClick } from '@/lib/scroll-to-top'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -19,8 +20,9 @@ const TABS = [
 
 export function NavbarMobile() {
   const pathname      = usePathname()
-  const cartCount     = useCartStore(s => s.itemCount())
-  const wishlistCount = useWishlistStore(s => s.count())
+  const hydrated      = useHydrated()
+  const cartCount     = useCartStore(s => s.itemCount()) * (hydrated ? 1 : 0)
+  const wishlistCount = useWishlistStore(s => s.count()) * (hydrated ? 1 : 0)
   const openCart      = useCartStore(s => s.openCart)
   const openSearch    = useUIStore(s => s.openSearch)
 

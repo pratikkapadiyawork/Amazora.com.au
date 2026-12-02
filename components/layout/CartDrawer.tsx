@@ -1,5 +1,6 @@
 ﻿'use client'
 
+import { useBackToClose } from '@/hooks/useBackToClose'
 import { WELCOME_COUPON } from '@/lib/coupons-public'
 import { motion, AnimatePresence } from 'framer-motion'
 import Image from 'next/image'
@@ -11,7 +12,6 @@ import { useEffect, useState, useCallback, useRef } from 'react'
 import type { PricedOrder }  from '@/lib/checkout-pricing'
 import { cartLinesForQuote, fetchCheckoutQuote } from '@/lib/checkout-quote-client'
 import { QtyInput }          from '@/components/shared/QtyInput'
-import { PaymentBadges }     from '@/components/shared/PaymentBadges'
 import { formatPrice }       from '@/lib/constants'
 import { toast }             from 'sonner'
 
@@ -86,6 +86,10 @@ export function CartDrawer() {
       root.removeAttribute('data-cart-open')
     }
   }, [isOpen])
+
+  // phone Back button / back-swipe closes the cart instead of leaving the page
+  const { leaving } = useBackToClose(isOpen, closeCart, 'amzCart')
+  const [couponOpen, setCouponOpen] = useState(false)
 
   // Close on Escape
   useEffect(() => {
@@ -203,7 +207,7 @@ export function CartDrawer() {
             {/* Items */}
             <div data-lenis-prevent className="flex-1 overflow-y-auto px-5 py-2 scrollbar-hide">
               {items.length === 0 ? (
-                <EmptyCart onClose={closeCart} />
+                <EmptyCart onClose={() => { leaving(); closeCart() }} />
               ) : (
                 <AnimatePresence initial={false}>
                   {items.map(item => (
@@ -232,7 +236,7 @@ export function CartDrawer() {
                         <div className="flex-1 min-w-0">
                           <Link
                             href={`/shop/${item.slug}`}
-                            onClick={closeCart}
+                            onClick={() => { leaving(); closeCart() }}
                             className="font-medium text-white text-sm hover:text-brand-red transition-colors line-clamp-2 leading-tight"
                           >
                             {item.name}
@@ -271,12 +275,24 @@ export function CartDrawer() {
               )}
             </div>
 
-            {/* Footer summary */}
+            {/* Footer summary — kept compact so the items get the space */}
             {items.length > 0 && (
-              <div className="flex-none px-5 py-4 space-y-3 border-t border-white/10 bg-black/20">
-                {/* Coupon */}
-                {!coupon ? (
-                  <div>
+              <div className="flex-none px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] space-y-2.5 border-t border-white/10 bg-black/20">
+                {/* Coupon: one line until opened */}
+                {coupon ? (
+                  <div className="flex items-center justify-between bg-brand-red/15 rounded-lg px-3 py-1.5">
+                    <span className="text-brand-red text-xs font-semibold">
+                      ✓ {coupon.code} — {formatPrice(disc)} off
+                    </span>
+                    <button
+                      onClick={removeCoupon}
+                      aria-label="Remove coupon"
+                      className="text-white/40 hover:text-white transition-colors"
+                    >
+                      <X size={13} />
+                    </button>
+                  </div>
+                ) : couponOpen ? (
                   <div className="flex gap-2">
                     <div className="relative flex-1">
                       <Tag
@@ -288,6 +304,8 @@ export function CartDrawer() {
                         onChange={e => setCouponInput(e.target.value.toUpperCase())}
                         onKeyDown={e => e.key === 'Enter' && applyCoupon()}
                         placeholder="Coupon code"
+                        aria-label="Coupon code"
+                        autoFocus
                         className="w-full h-9 pl-8 pr-3 rounded-lg glass-dark border border-white/15 text-white/80 placeholder:text-white/25 text-xs outline-none focus:border-brand-red/40 transition-colors"
                       />
                     </div>
@@ -300,31 +318,21 @@ export function CartDrawer() {
                       {couponLoading ? '…' : 'Apply'}
                     </motion.button>
                   </div>
-                    <button
-                      type="button"
-                      onClick={() => setCouponInput(WELCOME_COUPON.code)}
-                      className="mt-2 text-left text-xs text-white/60 hover:text-white/80"
-                    >
-                      First order? Use <span className="font-semibold text-[#F3D27A]">{WELCOME_COUPON.code}</span> for {WELCOME_COUPON.percent}% off
-                    </button>
-                  </div>
                 ) : (
-                  <div className="flex items-center justify-between bg-brand-red/15 rounded-lg px-3 py-2">
-                    <span className="text-brand-red text-xs font-semibold">
-                      ✓ {coupon.code} — {formatPrice(disc)} off
+                  <button
+                    type="button"
+                    onClick={() => { setCouponInput(WELCOME_COUPON.code); setCouponOpen(true) }}
+                    className="flex w-full items-center gap-2 text-left text-xs text-white/60 hover:text-white/80"
+                  >
+                    <Tag size={13} className="text-[#D9A93F]" />
+                    <span>
+                      Add a coupon · First order? <span className="font-semibold text-[#F3D27A]">{WELCOME_COUPON.code}</span> for {WELCOME_COUPON.percent}% off
                     </span>
-                    <button
-                      onClick={removeCoupon}
-                      aria-label="Remove coupon"
-                      className="text-white/40 hover:text-white transition-colors"
-                    >
-                      <X size={13} />
-                    </button>
-                  </div>
+                  </button>
                 )}
 
                 {/* Order summary */}
-                <div className="space-y-1.5 text-sm">
+                <div className="space-y-1 text-sm">
                   <div className="flex justify-between text-white/60">
                     <span>Subtotal</span>
                     <span>{formatPrice(sub)}</span>
@@ -341,36 +349,24 @@ export function CartDrawer() {
                       {ship === 0 ? 'FREE' : formatPrice(ship)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-white/40 text-xs">
-                    <span>GST (incl.)</span>
-                    <span>{formatPrice(gstAmount)}</span>
-                  </div>
-                  <div className="flex justify-between text-white font-bold text-base pt-1.5 border-t border-white/10">
-                    <span>Total</span>
+                  <div className="flex items-baseline justify-between text-white font-bold text-base pt-1 border-t border-white/10">
+                    <span>
+                      Total <span className="text-white/40 text-xs font-normal">incl. {formatPrice(gstAmount)} GST</span>
+                    </span>
                     <span className="text-brand-red">{formatPrice(tot)}</span>
                   </div>
                 </div>
 
                 {/* Checkout CTA */}
-                <Link href="/checkout" onClick={closeCart}>
+                <Link href="/checkout" onClick={() => { leaving(); closeCart() }}>
                   <motion.div
-                    whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.98 }}
-                    className="w-full h-13 rounded-2xl bg-brand-red text-white font-bold text-base shadow-cta hover:shadow-cta-hover transition-shadow duration-300 flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full h-12 rounded-xl bg-brand-red text-white font-bold text-base shadow-cta flex items-center justify-center gap-2 cursor-pointer"
                   >
                     Checkout — {formatPrice(tot)}
                     <ChevronRight size={18} />
                   </motion.div>
                 </Link>
-
-                <button
-                  onClick={closeCart}
-                  className="w-full text-center text-white/40 hover:text-white/60 text-sm transition-colors py-1"
-                >
-                  Continue shopping
-                </button>
-
-                <PaymentBadges variant="dark" showLabel={false} size="sm" />
               </div>
             )}
           </motion.aside>
