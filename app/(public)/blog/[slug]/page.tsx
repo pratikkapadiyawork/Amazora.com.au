@@ -1,6 +1,23 @@
 import type { Metadata } from 'next'
 import { ogFor } from '@/lib/seo'
 import Link from 'next/link'
+import catalog from '@/lib/catalog-data.json'
+
+/**
+ * Prices in the guides come from the catalog, so they never drift from the shop:
+ * {{price:Group}} → "A$x" (lowest price in that product group), {{from:Group}} → "from A$x".
+ * "Group|text" narrows to products whose name contains text.
+ */
+function withPrices(text: string) {
+  return text.replace(/\{\{(price|from):([^}|]+)(?:\|([^}]+))?\}\}/g, (_m, kind: string, group: string, filter?: string) => {
+    const prices = (catalog as { group: string; name: string; price: number }[])
+      .filter(p => p.group === group && (!filter || p.name.includes(filter)))
+      .map(p => p.price)
+    if (!prices.length) throw new Error(`Blog price token has no catalog match: ${group}${filter ? '|' + filter : ''}`)
+    const low = `A$${Math.min(...prices).toFixed(2)}`
+    return kind === 'from' ? `from ${low}` : low
+  })
+}
 
 const POSTS: Record<string, { title: string; meta: string; body: string; related: string[] }> = {
   'gifts-for-him-australia': {
@@ -9,19 +26,19 @@ const POSTS: Record<string, { title: string; meta: string; body: string; related
     related: ['milestone-birthday-gifts', 'australian-gifts-ned-kelly'],
     body: `For the man who seems to have everything, the secret is choosing something with genuine weight — literal or metaphorical.
 
-## Marble Chess Sets — A$169.95
+## Marble Chess Sets — {{price:12" Marble Chess Set}}
 
 Hand-polished from natural marble, these 12-inch sets earn their place on any desk or dining table. The Black & White is the classic; the Black & Coral is for those who prefer something unexpected. Each piece has unique natural veining — no two sets are identical.
 
-## Premium Hip Flasks — A$24.95
+## Premium Hip Flasks — {{price:Hip Flask}}
 
 304-grade food-safe stainless, hinged cap, velvet-lined box. Available in milestone editions — 18th, 21st, 30th, 40th, 50th, 60th. The kind of gift that gets used at every outdoor event for the next thirty years.
 
-## Leather Belts — A$69.95
+## Leather Belts — {{price:Premium Leather Belt}}
 
 Full-grain leather, solid brass buckle, hand-stitched edges. The difference between this and a department store belt is the difference between an heirloom and something disposable.
 
-## Ned Kelly Figurines — A$47.45
+## Ned Kelly Figurines — {{from:Ned Kelly Figurine}}
 
 Australia's most compelling folk hero in premium bronze finish. For locals, a connection to history. For expats, a reminder of home. For everyone, a conversation piece.`,
   },
@@ -31,15 +48,15 @@ Australia's most compelling folk hero in premium bronze finish. For locals, a co
     related: ['gifts-for-home-australia', 'milestone-birthday-gifts'],
     body: `The best gifts for her reflect genuine observation. Not what was convenient — what she would choose for herself.
 
-## Swan Ceramic Vases — A$45.95
+## Swan Ceramic Vases — {{price:Swan Ceramic Vase}}
 
 Individually hand-glazed, flowing swan form, no two identical. Works as a standalone sculptural piece or with botanicals. Stays on the shelf, not in a drawer.
 
-## Brass Tudor Mugs — A$44.95
+## Brass Tudor Mugs — {{price:Brass Tudor Mug}}
 
 Warm brass, hammered texture, food-safe lacquered interior. Milestone engravings available. The morning ritual object that makes coffee feel like a ceremony.
 
-## Dog Ceramic Vases — A$45.95
+## Dog Ceramic Vases — {{price:Dog Ceramic Vase}}
 
 For the dog lover. Labrador form with individual glaze variations. Function meets affection in a single handcrafted object.`,
   },
@@ -49,15 +66,15 @@ For the dog lover. Labrador form with individual glaze variations. Function meet
     related: ['gifts-for-him-australia', 'australian-gifts-ned-kelly'],
     body: `A home is defined by the objects within it. These are the pieces that earn their place permanently.
 
-## Big Ship Models — A$39.95
+## Big Ship Models — {{price:Big Ship Model}}
 
 Handcrafted with individually rigged sails and heavy solid base. In a home office it communicates something. In a study it becomes a focal point. In a boardroom it suggests gravitas.
 
-## Marble Ashtrays — A$34.95
+## Marble Ashtrays — {{price:Marble Ashtray}}
 
 Natural marble, unique veining, carved from a single piece. Used as an ashtray, desk accessory, or catch-all — it adds weight to any surface.
 
-## Emirates A380 — A$34.95
+## Emirates A380 — {{price:Model Plane|Emirates}}
 
 Die-cast precision, chrome display stand. The world's largest commercial aircraft. For the aviation enthusiast, it's essential.`,
   },
@@ -67,13 +84,13 @@ Die-cast precision, chrome display stand. The world's largest commercial aircraf
     related: ['gifts-for-him-australia', 'milestone-birthday-gifts'],
     body: `Forget the novelty boomerangs. The most authentically Australian gifts connect to something real.
 
-## Ned Kelly Figurines — A$47.45
+## Ned Kelly Figurines — {{from:Ned Kelly Figurine}}
 
 Edward Kelly in bronze, black or copper finish. The defiant pose, the iron armour, the raised weapon. Three finishes, three interpretations, one icon.
 
 The bronze edition is warmth and legacy. The matte black is pure defiance. The copper is the rarest and most luminous — a collector's piece.
 
-## Model Planes — A$34.95
+## Model Planes — {{price:Model Plane}}
 
 The Emirates A380 carries more Australian passengers to the world than any other aircraft. The Concorde represents the most elegant era of aviation. Both make exceptional gifts for anyone with a connection to flight.
 
@@ -87,27 +104,27 @@ A gift with genuine Australian character starts conversations. It represents som
     related: ['gifts-for-him-australia', 'gifts-for-her-australia'],
     body: `The milestone birthdays deserve gifts that mark the occasion properly.
 
-## 18th Birthday — Hip Flask A$24.95
+## 18th Birthday — Hip Flask {{price:Hip Flask}}
 
 The first proper grown-up gift. Engraved 18th, 304-grade stainless, velvet box. Used at every outdoor event for the next forty years.
 
-## 21st Birthday — Hip Flask A$24.95
+## 21st Birthday — Hip Flask {{price:Hip Flask}}
 
 21 carries specific weight in Australian culture. The engraved 21st flask says you understood the significance.
 
-## 30th Birthday — Marble Chess Set A$169.95
+## 30th Birthday — Marble Chess Set {{price:12" Marble Chess Set}}
 
 The 30th is when people begin to take craftsmanship seriously. A marble chess set says the recipient has arrived somewhere.
 
-## 40th Birthday — Brass Tudor Mug A$44.95
+## 40th Birthday — Brass Tudor Mug {{price:Brass Tudor Mug}}
 
 Solid brass Tudor tankard. The mug equivalent of a statement piece — it will sit on their desk for the next forty years.
 
-## 50th Birthday — Ned Kelly A$47.45
+## 50th Birthday — Ned Kelly {{from:Ned Kelly Figurine}}
 
 Half a century deserves an iconic gift. Uniquely Australian for a uniquely significant milestone.
 
-## 60th Birthday — Cedar Humidor A$89.95
+## 60th Birthday — Cedar Humidor {{price:Cedar Wood Humidor}}
 
 By 60, they've earned the proper cigar experience. Spanish cedar, 20-cigar capacity, brass fittings.`,
   },
@@ -117,21 +134,21 @@ By 60, they've earned the proper cigar experience. Spanish cedar, 20-cigar capac
     related: ['gifts-for-him-australia', 'milestone-birthday-gifts'],
     body: `For the cigar enthusiast, the hierarchy of gifts is clear: storage first, then accessories.
 
-## Premium Cedar Humidor — A$89.95
+## Premium Cedar Humidor — {{price:Cedar Wood Humidor}}
 
 Spanish cedar-lined, polished brass fittings, holds 20 cigars. The gift that transforms the entire cigar experience. If someone keeps cigars loose in a drawer, this changes everything.
 
-## Leather Cigar Case + Cutter Set — A$59.95
+## Leather Cigar Case + Cutter Set — {{price:Cigar Case|with Cutter}}
 
 Full-grain leather travel case with integrated guillotine cutter. Everything for the perfect smoke in one pocket-sized package.
 
-## Individual Cigar Cases — from A$14.95
+## Individual Cigar Cases — {{from:Cigar Case}}
 
-For the enthusiast who already has a humidor. Stainless steel slim cases from A$14.95, leather cases from A$19.95.
+For the enthusiast who already has a humidor. Stainless steel cases {{from:Cigar Case|Stainless}}, leather cases {{from:Cigar Case|Leather}}.
 
-## The Right Cutter — from A$14.95
+## The Right Cutter — {{from:Cigar Cutter}}
 
-A proper cut is not optional. Surgical-grade stainless blades, spring-loaded mechanism. With matching lighter at A$29.95, it's the complete gift.`,
+A proper cut is not optional. Surgical-grade stainless blades, spring-loaded mechanism. The version with a matching torch lighter ({{price:Cigar Cutter|Torch}}) is the complete gift.`,
   },
 }
 
@@ -163,7 +180,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
     </div>
   )
 
-  const sections = post.body.split('\n\n').filter(Boolean)
+  const sections = withPrices(post.body).split('\n\n').filter(Boolean)
 
   return (
     <div style={{ background: 'rgba(11,10,9,0.4)', minHeight: '100vh' }}>

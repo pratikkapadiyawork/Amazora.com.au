@@ -21,6 +21,14 @@ import catalog from '../lib/catalog-data.json'
 const SYNC_TAG   = 'amazora-catalog'
 const OLD_TAGS   = ['black-friday']
 
+/**
+ * Catalog price changes: on 3 Dec 2026 every catalog price went up by A$5 (owner's request).
+ * Products still at the previous catalog price (catalog − offset) are moved to the new price.
+ * Idempotent: once a product is at the catalog price it is left alone, and prices set by hand in
+ * the database (anything else) are never touched.
+ */
+const PRICE_CHANGE_OFFSETS = [5]
+
 const CATEGORIES: Record<string, { name: string; description: string; sortOrder: number }> = {
   'gifts':      { name: 'Unique Australian Gifts', description: 'Ned Kelly figurines, display guitars and grooming sets', sortOrder: 1 },
   'leather':    { name: 'Leather & Accessories',   description: 'Belts, cigar cases, cutters and car logo keychains',    sortOrder: 2 },
@@ -119,6 +127,27 @@ async function main() {
       if (isBlackFriday) ended++
     }
     if (ended) console.log(`[catalog] Black Friday sale ended on ${ended} products (back to catalog price)`)
+
+    // catalog price increase (see PRICE_CHANGE_OFFSETS)
+    {
+      const rows = await prisma.product.findMany({
+        where:  { slug: { in: items.map(i => i.slug) } },
+        select: { id: true, slug: true, price: true, comparePrice: true },
+      })
+      const cents = (n: unknown) => Math.round(Number(n) * 100)
+      let raised = 0, custom = 0
+      for (const row of rows) {
+        const list = items.find(i => i.slug === row.slug)!.price
+        const now = cents(row.price)
+        if (now === cents(list)) continue
+        const offset = PRICE_CHANGE_OFFSETS.find(o => now === cents(list - o))
+        if (offset === undefined) { custom++; continue }
+        await prisma.product.update({ where: { id: row.id }, data: { price: list } })
+        raised++
+      }
+      if (raised) console.log(`[catalog] price change applied to ${raised} products`)
+      if (custom) console.log(`[catalog] ${custom} products have a hand-set price and were left alone`)
+    }
 
     // welcome coupon: 10% off a first order (first-order rule enforced in lib/coupons.ts).
     // Created once; later edits in the database (value, expiry, active) are kept.
